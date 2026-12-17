@@ -1,0 +1,2 @@
+# Thư mục gốc của web phải là public/. Chặn truy cập mọi tệp khác, nhất là .env.
+Require all denied
