@@ -21,24 +21,26 @@ Chạy kiểm thử: `php artisan test`.
 
 ## Đưa lên mạng (cPanel)
 
-Kho git nằm ngay trong thư mục gốc của tên miền. `deploy.sh` ghi `.htaccess` để mọi truy cập đi vào
-`server/public`; mã nguồn, `.env` và cơ sở dữ liệu không mở được từ ngoài.
+Hosting dùng nhánh `server`: chỉ có nội dung thư mục này, đặt ngay ở gốc. GitHub Actions tự cập nhật
+nhánh đó mỗi khi đẩy lên `main`, nên đừng sửa thẳng trên nhánh `server`.
 
-Lần đầu, mở Terminal trong cPanel của đúng tài khoản chứa tên miền (không dùng root):
+Document Root của tên miền (cPanel > Domains) phải là `quanlybe.vi-sos.com/public`. Lần đầu, mở Terminal
+trong cPanel của đúng tài khoản chứa tên miền, không dùng root:
 
 ```
 curl -fsSL https://raw.githubusercontent.com/vinbsgroup-netizen/quanlybe/main/server/install.sh | bash
 ```
 
-`install.sh` hỏi cPanel thư mục gốc của tên miền rồi mới tải mã vào đó. Đặt nhầm ở thư mục cha thì luật
-chuyển hướng làm cả trang báo lỗi 500; `deploy.sh` sẽ từ chối chạy trong trường hợp này.
+Thư mục đang có được đổi tên thành `~/quanlybe-cu-...`, không bị xoá. Những lần sau:
 
-Những lần sau, vào thư mục gốc đó và chạy `bash server/deploy.sh`: lấy mã mới, cài thư viện, cập nhật cơ sở dữ liệu.
+```
+cd ~/quanlybe.vi-sos.com && bash deploy.sh
+```
 
 - Cần PHP 8.3 trở lên. Script tự tìm bản PHP của cPanel và tự chọn cho tên miền.
 - Phải có chứng chỉ https thật, vì điện thoại từ chối chứng chỉ tự ký: cPanel > SSL/TLS Status > Run
   AutoSSL. Sau đó build ứng dụng với `SERVER_URL=https://quanlybe.vi-sos.com`.
-- Dữ liệu nằm trong `server/database/database.sqlite`; mỗi lần chạy script giữ lại một bản `.bak`.
+- Dữ liệu nằm trong `database/database.sqlite`; mỗi lần chạy script giữ lại một bản `.bak`.
   Nên tự sao lưu thêm. Chưa thử với MySQL.
 - Đổi `.env` thì chạy lại script để cấu hình có hiệu lực. Đừng đổi `APP_KEY` sau khi đã dùng: mã liên
   kết đang chờ sẽ hết hiệu lực.
