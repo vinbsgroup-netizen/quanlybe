@@ -24,17 +24,16 @@ Chạy kiểm thử: `php artisan test`.
 Kho git nằm ngay trong thư mục gốc của tên miền. `deploy.sh` ghi `.htaccess` để mọi truy cập đi vào
 `server/public`; mã nguồn, `.env` và cơ sở dữ liệu không mở được từ ngoài.
 
-Lần đầu, mở cPanel > Terminal. Thư mục gốc xem ở cPanel > Domains:
+Lần đầu, mở Terminal trong cPanel của đúng tài khoản chứa tên miền (không dùng root):
 
 ```
-cd ~/quanlybe.vi-sos.com
-git init -b main
-git remote add origin https://github.com/vinbsgroup-netizen/quanlybe.git
-git pull origin main
-bash server/deploy.sh
+curl -fsSL https://raw.githubusercontent.com/vinbsgroup-netizen/quanlybe/main/server/install.sh | bash
 ```
 
-Những lần sau chỉ cần `bash server/deploy.sh`: lấy mã mới, cài thư viện, cập nhật cơ sở dữ liệu.
+`install.sh` hỏi cPanel thư mục gốc của tên miền rồi mới tải mã vào đó. Đặt nhầm ở thư mục cha thì luật
+chuyển hướng làm cả trang báo lỗi 500; `deploy.sh` sẽ từ chối chạy trong trường hợp này.
+
+Những lần sau, vào thư mục gốc đó và chạy `bash server/deploy.sh`: lấy mã mới, cài thư viện, cập nhật cơ sở dữ liệu.
 
 - Cần PHP 8.3 trở lên. Script tự tìm bản PHP của cPanel và tự chọn cho tên miền.
 - Phải có chứng chỉ https thật, vì điện thoại từ chối chứng chỉ tự ký: cPanel > SSL/TLS Status > Run

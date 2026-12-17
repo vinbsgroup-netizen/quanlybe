@@ -25,10 +25,6 @@ find_php() {
 
 # Chuyển mọi truy cập vào server/public. Không để tệp này trong git vì cPanel cũng ghi vào đó.
 write_htaccess() {
-  local marker='# BEGIN quanlybe'
-  [ -f .htaccess ] && grep -qF "$marker" .htaccess && return
-  local old=''
-  [ -f .htaccess ] && old=$(cat .htaccess)
   {
     cat <<'HTACCESS'
 # BEGIN quanlybe
@@ -36,12 +32,23 @@ Options -Indexes
 RewriteEngine On
 # Chừa lại đường dẫn cPanel dùng để cấp chứng chỉ https.
 RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteCond %{REQUEST_URI} !^/server/public/
 RewriteRule ^(.*)$ server/public/$1 [L]
 # END quanlybe
 HTACCESS
-    [ -z "$old" ] || printf '\n%s\n' "$old"
+    [ ! -f .htaccess ] || sed '/^# BEGIN quanlybe$/,/^# END quanlybe$/d' .htaccess
   } > .htaccess.new
   mv .htaccess.new .htaccess
+}
+
+# Đặt nhầm thư mục thì luật chuyển hướng làm cả trang báo lỗi 500, nên hỏi cPanel trước khi ghi gì.
+check_folder() {
+  command -v uapi >/dev/null 2>&1 || return 0
+  local root
+  root=$(uapi DomainInfo single_domain_data domain="$DOMAIN" \
+    | awk '$1 == "documentroot:" { print $2; exit }') || true
+  [ -z "$root" ] || [ "$(cd "$root" && pwd -P)" = "$(pwd -P)" ] \
+    || fail "Mã đang nằm ở $(pwd -P), còn thư mục gốc của $DOMAIN là $root. Chạy server/install.sh."
 }
 
 write_env() {
@@ -55,6 +62,7 @@ write_env() {
 
 main() {
   cd "$(dirname "${BASH_SOURCE[0]}")/.."
+  check_folder
 
   if [ -z "${SKIP_PULL:-}" ]; then
     step "Lấy mã mới từ git"
@@ -77,6 +85,9 @@ main() {
   write_htaccess
 
   cd server
+  # Cấu hình lưu tạm giữ đường dẫn và giá trị cũ, khiến các lệnh bên dưới làm việc nhầm chỗ.
+  rm -f bootstrap/cache/*.php
+
   step "Cài thư viện"
   local composer
   composer=$(ls /opt/cpanel/composer/bin/composer 2>/dev/null || command -v composer.phar || command -v composer) \
