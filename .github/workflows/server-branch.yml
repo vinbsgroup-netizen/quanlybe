@@ -1,0 +1,18 @@
+# Nhánh "server" chỉ chứa nội dung thư mục server/, đặt ngay ở gốc, để hosting git pull về.
+name: Cập nhật nhánh server
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git push origin "$(git subtree split --prefix=server):refs/heads/server"

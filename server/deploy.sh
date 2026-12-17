@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Cài hoặc cập nhật máy chủ trên hosting cPanel. Chạy lại bao nhiêu lần cũng được:
-#   bash server/deploy.sh
-# Kho git nằm ngay ở thư mục gốc của tên miền; mọi truy cập được chuyển vào server/public.
+# Cập nhật máy chủ trên hosting cPanel: lấy mã mới, cài thư viện, cập nhật cơ sở dữ liệu.
+#   cd ~/quanlybe.vi-sos.com && bash deploy.sh
+# Chạy lại bao nhiêu lần cũng được. Cài lần đầu thì dùng install.sh.
 set -euo pipefail
 
 DOMAIN="${DOMAIN:-quanlybe.vi-sos.com}"
-BRANCH="${BRANCH:-main}"
+BRANCH="${BRANCH:-server}"
+CHECK_URL="${CHECK_URL:-https://$DOMAIN/up}"
 
 step() { printf '\n== %s\n' "$*"; }
 fail() { printf '\nLỖI: %s\n' "$*" >&2; exit 1; }
@@ -23,34 +24,6 @@ find_php() {
   return 1
 }
 
-# Chuyển mọi truy cập vào server/public. Không để tệp này trong git vì cPanel cũng ghi vào đó.
-write_htaccess() {
-  {
-    cat <<'HTACCESS'
-# BEGIN quanlybe
-Options -Indexes
-RewriteEngine On
-# Chừa lại đường dẫn cPanel dùng để cấp chứng chỉ https.
-RewriteCond %{REQUEST_URI} !^/\.well-known/
-RewriteCond %{REQUEST_URI} !^/server/public/
-RewriteRule ^(.*)$ server/public/$1 [L]
-# END quanlybe
-HTACCESS
-    [ ! -f .htaccess ] || sed '/^# BEGIN quanlybe$/,/^# END quanlybe$/d' .htaccess
-  } > .htaccess.new
-  mv .htaccess.new .htaccess
-}
-
-# Đặt nhầm thư mục thì luật chuyển hướng làm cả trang báo lỗi 500, nên hỏi cPanel trước khi ghi gì.
-check_folder() {
-  command -v uapi >/dev/null 2>&1 || return 0
-  local root
-  root=$(uapi DomainInfo single_domain_data domain="$DOMAIN" \
-    | awk '$1 == "documentroot:" { print $2; exit }') || true
-  [ -z "$root" ] || [ "$(cd "$root" && pwd -P)" = "$(pwd -P)" ] \
-    || fail "Mã đang nằm ở $(pwd -P), còn thư mục gốc của $DOMAIN là $root. Chạy server/install.sh."
-}
-
 write_env() {
   [ -f .env ] && return
   sed -e 's|^APP_ENV=.*|APP_ENV=production|' \
@@ -61,12 +34,13 @@ write_env() {
 }
 
 main() {
-  cd "$(dirname "${BASH_SOURCE[0]}")/.."
-  check_folder
+  cd "$(dirname "${BASH_SOURCE[0]}")"
+  [ -d .git ] || fail "Script này chỉ chạy trên hosting, trong thư mục do install.sh tạo ra."
 
   if [ -z "${SKIP_PULL:-}" ]; then
     step "Lấy mã mới từ git"
-    git pull --ff-only origin "$BRANCH"
+    # cPanel ghi bản PHP đang chọn vào public/.htaccess; giữ lại thay đổi đó khi lấy mã mới.
+    git pull --ff-only --autostash origin "$BRANCH"
   fi
 
   step "Chuẩn bị PHP"
@@ -82,13 +56,10 @@ main() {
       | grep -qE '^ *status: 1' && echo "Tên miền chạy ${BASH_REMATCH[1]}" \
       || echo "CHÚ Ý: tự chọn ${BASH_REMATCH[1]} cho $DOMAIN trong cPanel > MultiPHP Manager."
   fi
-  write_htaccess
-
-  cd server
-  # Cấu hình lưu tạm giữ đường dẫn và giá trị cũ, khiến các lệnh bên dưới làm việc nhầm chỗ.
-  rm -f bootstrap/cache/*.php
 
   step "Cài thư viện"
+  # Cấu hình lưu tạm giữ đường dẫn và giá trị cũ, khiến các lệnh bên dưới làm việc nhầm chỗ.
+  rm -f bootstrap/cache/*.php
   local composer
   composer=$(ls /opt/cpanel/composer/bin/composer 2>/dev/null || command -v composer.phar || command -v composer) \
     || fail "Không thấy composer."
@@ -108,7 +79,11 @@ main() {
   # Máy chủ này không có trang giao diện nào nên bỏ qua bước views.
   "$PHP" artisan optimize --except=views
 
-  step "Xong. Kiểm tra: https://$DOMAIN/up"
+  step "Kiểm tra trang"
+  local code
+  code=$(curl -s -o /dev/null -w '%{http_code}' -m 20 "$CHECK_URL" || true)
+  [ "$code" = 200 ] || fail "$CHECK_URL trả về $code. Xem cPanel > Errors và storage/logs/laravel.log."
+  echo "XONG: $CHECK_URL đã chạy."
 }
 
 main "$@"
