@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Quản Lý Bé</string>
+    <string name="channel_name">Giờ chơi của bé</string>
+    <string name="notification_remaining">Còn %1$d phút chơi</string>
+    <string name="notification_waiting">Chờ tài khoản quản trị kích hoạt</string>
+    <string name="notification_locked">Hết giờ chơi. Làm bài để chơi tiếp</string>
+    <string name="warn_one_minute">Còn 1 phút nữa là hết giờ chơi nhé!</string>
+    <string name="overlay_quiz_title">Hết giờ chơi rồi!</string>
+    <string name="overlay_quiz_body">Làm bài tập xong là được chơi tiếp.</string>
+    <string name="overlay_quiz_action">Làm bài tập</string>
+    <string name="overlay_settings_title">Chỗ này của bố mẹ</string>
+    <string name="overlay_settings_body">Cần mã PIN của bố mẹ để mở Cài đặt.</string>
+    <string name="overlay_settings_action">Nhập mã PIN</string>
+    <string name="admin_explanation">Bật để bé không tự gỡ được ứng dụng. Ứng dụng không dùng quyền này vào việc gì khác. Muốn gỡ, bố mẹ tắt quyền này trước.</string>
+    <string name="admin_disable_warning">Tắt quyền này thì bé có thể gỡ ứng dụng và chơi không giới hạn.</string>
+</resources>

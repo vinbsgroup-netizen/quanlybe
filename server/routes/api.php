@@ -1,0 +1,32 @@
+<?php
+
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\ChildController;
+use App\Http\Controllers\DeviceController;
+use Illuminate\Support\Facades\Route;
+
+// Giới hạn số lần thử để không dò được mật khẩu và mã liên kết.
+Route::middleware('throttle:10,1')->group(function () {
+    Route::post('register', [AccountController::class, 'register']);
+    Route::post('login', [AccountController::class, 'login']);
+    Route::post('device/link', [DeviceController::class, 'link']);
+});
+
+// Tài khoản quản trị, dùng trên máy của bố mẹ.
+Route::middleware(['auth:sanctum', 'ability:admin', 'throttle:120,1'])->group(function () {
+    Route::post('logout', [AccountController::class, 'logout']);
+    Route::delete('account', [AccountController::class, 'destroy']);
+
+    Route::get('children', [ChildController::class, 'index']);
+    Route::post('children', [ChildController::class, 'store']);
+    Route::patch('children/{id}', [ChildController::class, 'update']);
+    Route::delete('children/{id}', [ChildController::class, 'destroy']);
+    Route::post('children/{id}/code', [ChildController::class, 'code']);
+    Route::post('children/{id}/grant', [ChildController::class, 'grant']);
+});
+
+// Máy của bé.
+Route::middleware(['auth:sanctum', 'ability:device', 'throttle:60,1'])->group(function () {
+    Route::post('device/sync', [DeviceController::class, 'sync']);
+    Route::delete('device', [DeviceController::class, 'destroy']);
+});

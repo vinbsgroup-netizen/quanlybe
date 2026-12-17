@@ -1,0 +1,180 @@
+package com.vinbs.quanlybe
+
+import android.Manifest
+import android.app.admin.DevicePolicyManager
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import kotlin.concurrent.thread
+
+class MainActivity : FlutterActivity() {
+
+    private val guard by lazy { Guard.get(this) }
+    private var pendingGate: String? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        readGate(intent)
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        readGate(intent)
+    }
+
+    private fun readGate(intent: Intent) {
+        pendingGate = intent.getStringExtra(EXTRA_GATE)
+    }
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "quanlybe/guard")
+            .setMethodCallHandler(::handle)
+    }
+
+    private fun handle(call: MethodCall, result: MethodChannel.Result) {
+        when (call.method) {
+            "getStatus" -> {
+                guard.syncService()
+                result.success(guard.status() + ("gate" to pendingGate))
+            }
+            "configure" -> {
+                guard.configure(
+                    ready = call.argument("ready"),
+                    guardSettings = call.argument("guardSettings"),
+                )
+                result.success(null)
+            }
+            "link" -> guard.link(call.argument("server")!!, call.argument("code")!!) { error ->
+                if (error == null) result.success(null) else result.error("link", error, null)
+            }
+            "unlink" -> {
+                guard.unlink()
+                result.success(null)
+            }
+            "sync" -> guard.sync { result.success(null) }
+            "recordResult" -> {
+                guard.recordResult(
+                    call.argument("kind")!!, call.argument("correct")!!, call.argument("given"),
+                )
+                result.success(null)
+            }
+            "recordQuestion" -> {
+                guard.recordQuestion(
+                    call.argument("kind")!!, call.argument("text")!!, call.argument("solution")!!,
+                )
+                result.success(null)
+            }
+            "grantSession" -> {
+                guard.grantSession()
+                result.success(null)
+            }
+            "allowSettings" -> {
+                guard.allowSettings()
+                result.success(null)
+            }
+            "clearGate" -> {
+                pendingGate = null
+                result.success(null)
+            }
+            "leave" -> {
+                moveTaskToBack(true)
+                result.success(null)
+            }
+            "goHome" -> {
+                startActivity(
+                    Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+                result.success(null)
+            }
+            "openPermission" -> {
+                openPermission(call.arguments as String)
+                result.success(null)
+            }
+            "listApps" -> thread {
+                val apps = guard.catalog.listLaunchable()
+                runOnUiThread { result.success(apps) }
+            }
+            "setAppCounted" -> {
+                guard.catalog.setCounted(
+                    call.argument<String>("package")!!, call.argument<Boolean>("counted")!!,
+                )
+                result.success(null)
+            }
+            else -> result.notImplemented()
+        }
+    }
+
+    private fun openPermission(kind: String) {
+        guard.allowSettings()
+        val self = Uri.parse("package:$packageName")
+        when (kind) {
+            "usage" -> open(
+                Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, self),
+                Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS),
+            )
+            "overlay" -> open(
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, self),
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION),
+            )
+            "battery" -> open(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            "admin" -> open(
+                Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
+                    .putExtra(
+                        DevicePolicyManager.EXTRA_DEVICE_ADMIN,
+                        ComponentName(this, AdminReceiver::class.java),
+                    )
+                    .putExtra(
+                        DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                        getString(R.string.admin_explanation),
+                    ),
+            )
+            "notifications" -> {
+                val permission = Manifest.permission.POST_NOTIFICATIONS
+                // Hệ thống chỉ hiện hộp thoại trong lần hỏi đầu; bị từ chối rồi thì phải vào Cài đặt.
+                val canAsk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    (!askedNotifications || shouldShowRequestPermissionRationale(permission))
+                if (canAsk) {
+                    askedNotifications = true
+                    requestPermissions(arrayOf(permission), 1)
+                } else {
+                    open(
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
+                    )
+                }
+            }
+        }
+    }
+
+    private var askedNotifications: Boolean
+        get() = getPreferences(MODE_PRIVATE).getBoolean("askedNotifications", false)
+        set(v) = getPreferences(MODE_PRIVATE).edit().putBoolean("askedNotifications", v).apply()
+
+    /** Thử lần lượt, vì có hãng máy không hỗ trợ mở thẳng tới trang của riêng ứng dụng. */
+    private fun open(vararg candidates: Intent) {
+        for (intent in candidates) {
+            try {
+                startActivity(intent)
+                return
+            } catch (_: ActivityNotFoundException) {
+                continue
+            }
+        }
+        startActivity(Intent(Settings.ACTION_SETTINGS))
+    }
+
+    companion object {
+        const val EXTRA_GATE = "gate"
+        const val GATE_SETTINGS = "settings"
+    }
+}

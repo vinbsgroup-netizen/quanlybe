@@ -1,0 +1,156 @@
+import 'package:flutter/material.dart';
+
+import '../core/app_state.dart';
+import '../theme.dart';
+import 'admin_state.dart';
+
+/// Đăng nhập hoặc tạo tài khoản quản trị.
+class SignInPage extends StatefulWidget {
+  const SignInPage({super.key});
+
+  @override
+  State<SignInPage> createState() => _SignInPageState();
+}
+
+class _SignInPageState extends State<SignInPage> {
+  late final AdminState _admin = AppScope.read(context).admin;
+  late final _email = TextEditingController(text: _admin.email);
+  final _password = TextEditingController();
+  late bool _newAccount = _admin.email.isEmpty;
+  bool _hidden = true;
+  bool _busy = false;
+
+  /// Lúc đầu là lý do vừa bị đăng xuất, nếu có.
+  late String? _error = _admin.problem;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  String? _problem(String email, String password) {
+    if (!email.contains('@')) return 'Nhập địa chỉ email nhé.';
+    if (password.isEmpty) return 'Nhập mật khẩu nhé.';
+    if (_newAccount && password.length < 8) return 'Mật khẩu cần ít nhất 8 ký tự.';
+    return null;
+  }
+
+  Future<void> _submit() async {
+    if (_busy) return;
+    final (email, password) = (_email.text.trim(), _password.text);
+    final problem = _problem(email, password);
+    setState(() {
+      _error = problem;
+      _busy = problem == null;
+    });
+    if (problem != null) return;
+    try {
+      await _admin.signIn(email: email, password: password, newAccount: _newAccount);
+    } on AdminException catch (error) {
+      _error = error.message;
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: AutofillGroup(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    _newAccount ? 'Tạo tài khoản quản trị' : 'Đăng nhập tài khoản quản trị',
+                    style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Tài khoản này giám sát các tài khoản con và quyết định khi nào bật giám sát '
+                    'trên máy của bé.',
+                    style: TextStyle(fontSize: 18, color: Palette.muted),
+                  ),
+                  const SizedBox(height: 20),
+                  TextField(
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    autocorrect: false,
+                    autofillHints: const [AutofillHints.email],
+                    textInputAction: TextInputAction.next,
+                    style: const TextStyle(fontSize: 18),
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(),
+                      labelText: 'Email',
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: _password,
+                    obscureText: _hidden,
+                    autofillHints: [
+                      _newAccount ? AutofillHints.newPassword : AutofillHints.password,
+                    ],
+                    style: const TextStyle(fontSize: 18),
+                    decoration: InputDecoration(
+                      border: const OutlineInputBorder(),
+                      labelText: 'Mật khẩu',
+                      helperText: _newAccount
+                          ? 'Ít nhất 8 ký tự. Nhớ ghi lại: hiện chưa lấy lại mật khẩu được.'
+                          : null,
+                      helperMaxLines: 2,
+                      errorText: _error,
+                      errorMaxLines: 3,
+                      suffixIcon: IconButton(
+                        tooltip: _hidden ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
+                        onPressed: () => setState(() => _hidden = !_hidden),
+                        icon: Icon(
+                          _hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                        ),
+                      ),
+                    ),
+                    onSubmitted: (_) => _submit(),
+                  ),
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    onPressed: _busy ? null : _submit,
+                    child: Text(switch (_newAccount) {
+                      _ when _busy => 'Đang gửi…',
+                      true => 'Tạo tài khoản',
+                      false => 'Đăng nhập',
+                    }),
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: _busy
+                        ? null
+                        : () => setState(() {
+                            _newAccount = !_newAccount;
+                            _error = null;
+                          }),
+                    child: Text(
+                      _newAccount ? 'Tôi đã có tài khoản' : 'Tạo tài khoản mới',
+                      style: const TextStyle(fontSize: 16),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _busy ? null : () => AppScope.read(context).setRole(null),
+                    child: const Text(
+                      'Đây không phải máy của bố mẹ',
+                      style: TextStyle(fontSize: 16),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
