@@ -19,12 +19,29 @@ chọn cho phép với loại mạng mà Wi-Fi đang dùng (Private hoặc Publi
 
 Chạy kiểm thử: `php artisan test`.
 
-## Đưa lên mạng
+## Đưa lên mạng (cPanel)
 
-- Cần PHP 8.3 trở lên và https. Thư mục gốc của trang web phải là `server/public`, không phải
-  `server`.
-- Trong `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://...` và cơ sở dữ liệu thật.
-  Mới thử với SQLite; chạy `php artisan migrate` và `php artisan test` lại nếu dùng MySQL.
-- Đừng đổi `APP_KEY` sau khi đã dùng: mã liên kết đang chờ sẽ hết hiệu lực.
+Kho git nằm ngay trong thư mục gốc của tên miền. `deploy.sh` ghi `.htaccess` để mọi truy cập đi vào
+`server/public`; mã nguồn, `.env` và cơ sở dữ liệu không mở được từ ngoài.
+
+Lần đầu, mở cPanel > Terminal. Thư mục gốc xem ở cPanel > Domains:
+
+```
+cd ~/quanlybe.vi-sos.com
+git init -b main
+git remote add origin https://github.com/vinbsgroup-netizen/quanlybe.git
+git pull origin main
+bash server/deploy.sh
+```
+
+Những lần sau chỉ cần `bash server/deploy.sh`: lấy mã mới, cài thư viện, cập nhật cơ sở dữ liệu.
+
+- Cần PHP 8.3 trở lên. Script tự tìm bản PHP của cPanel và tự chọn cho tên miền.
+- Phải có chứng chỉ https thật, vì điện thoại từ chối chứng chỉ tự ký: cPanel > SSL/TLS Status > Run
+  AutoSSL. Sau đó build ứng dụng với `SERVER_URL=https://quanlybe.vi-sos.com`.
+- Dữ liệu nằm trong `server/database/database.sqlite`; mỗi lần chạy script giữ lại một bản `.bak`.
+  Nên tự sao lưu thêm. Chưa thử với MySQL.
+- Đổi `.env` thì chạy lại script để cấu hình có hiệu lực. Đừng đổi `APP_KEY` sau khi đã dùng: mã liên
+  kết đang chờ sẽ hết hiệu lực.
 - Nếu đứng sau proxy hoặc CDN, khai báo `trustProxies` trong `bootstrap/app.php`. Giới hạn số lần đăng
   nhập tính theo địa chỉ IP, nên thiếu bước này thì mọi người dùng bị tính chung.
