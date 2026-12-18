@@ -8,6 +8,7 @@ import 'permissions_list.dart';
 import 'pin_pad.dart';
 import 'recovery_code_view.dart';
 import 'report_widgets.dart';
+import 'update_notice.dart';
 
 /// Hỏi PIN rồi mở khu vực bố mẹ.
 void openParentArea(BuildContext context) {
@@ -50,6 +51,7 @@ class ParentPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 40),
         children: [
+          const UpdateNotice(),
           ListTile(
             title: Text('Tài khoản con: ${status.childName}', style: titleStyle),
             subtitle: Text(_statusLine(status)),

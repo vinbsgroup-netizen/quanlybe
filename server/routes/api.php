@@ -3,7 +3,10 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ChildController;
 use App\Http\Controllers\DeviceController;
+use App\Http\Controllers\ReleaseController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('release', ReleaseController::class);
 
 // Giới hạn số lần thử để không dò được mật khẩu và mã liên kết.
 Route::middleware('throttle:10,1')->group(function () {

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,11 +18,14 @@ enum DeviceRole {
   child,
 }
 
+/// Bản mới hơn bản đang cài, kèm nơi tải về.
+typedef AppUpdate = ({String version, String url});
+
 /// Máy này là của ai, và trạng thái giám sát hiện tại nếu là máy của bé.
 class AppState extends ChangeNotifier {
-  AppState._(this._prefs, this.bridge, this.status, http.Client client)
+  AppState._(this._prefs, this.bridge, this.status, this._client)
     : pin = PinStore(_prefs),
-      admin = AdminState(_prefs, client);
+      admin = AdminState(_prefs, _client);
 
   static Future<AppState> load({
     GuardBridge bridge = const GuardBridge(),
@@ -31,6 +36,7 @@ class AppState extends ChangeNotifier {
   }
 
   final SharedPreferences _prefs;
+  final http.Client _client;
   final GuardBridge bridge;
   final PinStore pin;
   final AdminState admin;
@@ -91,6 +97,33 @@ class AppState extends ChangeNotifier {
   Future<void> unlink() async {
     await bridge.unlink();
     await refresh();
+  }
+
+  /// Null khi đang dùng bản mới nhất hoặc chưa hỏi được máy chủ.
+  AppUpdate? update;
+  DateTime? _updateCheckedAt;
+  static const _updateCheckEvery = Duration(hours: 1);
+
+  /// Hỏi máy chủ xem có bản mới không. iPhone không cài được tệp tải về nên không hỏi.
+  Future<void> checkUpdate() async {
+    final checkedAt = _updateCheckedAt;
+    if (onIOS) return;
+    if (checkedAt != null && DateTime.now().difference(checkedAt) < _updateCheckEvery) return;
+    try {
+      final response = await _client
+          .get(Uri.parse('$serverUrl/api/release'))
+          .timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) return;
+      final reply = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+      final latest = reply['android'] as Map<String, dynamic>?;
+      final newer = latest != null && latest['build'] as int > await bridge.buildNumber();
+      update = newer ? (version: latest['version'] as String, url: latest['url'] as String) : null;
+      _updateCheckedAt = DateTime.now();
+      notifyListeners();
+    } catch (error) {
+      // Không hỏi được thì ứng dụng vẫn dùng bình thường; lần mở sau hỏi lại.
+      debugPrint('Không kiểm tra được bản mới: $error');
+    }
   }
 }
 

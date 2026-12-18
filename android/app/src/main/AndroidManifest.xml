@@ -14,6 +14,8 @@
     <!-- Nghe bé đọc số, đọc chữ. Bộ nhận giọng nói của hệ thống có thể cần mạng. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Tự cài bản mới tải từ máy chủ. Phải bỏ khi đưa lên Google Play. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
@@ -64,6 +66,10 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <receiver
+            android:name=".UpdateReceiver"
+            android:exported="false" />
 
         <receiver
             android:name=".AdminReceiver"

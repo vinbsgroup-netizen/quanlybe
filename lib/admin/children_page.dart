@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/app_state.dart';
 import '../exercises/exercise.dart';
 import '../features/report_widgets.dart';
+import '../features/update_notice.dart';
 import '../theme.dart';
 import 'admin_state.dart';
 import 'child_account.dart';
@@ -82,6 +83,7 @@ class ChildrenPage extends StatelessWidget {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.only(bottom: 96),
               children: [
+                const UpdateNotice(),
                 if (admin.problem case final problem?) ProblemNote(problem),
                 if (children == null && admin.problem == null)
                   const Padding(

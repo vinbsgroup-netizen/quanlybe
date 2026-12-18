@@ -40,6 +40,12 @@ class HomePage extends StatelessWidget {
                   ),
                 ),
               ),
+              if (state.update != null)
+                const Text(
+                  'Có bản mới. Bố mẹ vào khu vực bên dưới để cập nhật.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 16, color: Palette.muted),
+                ),
               TextButton.icon(
                 onPressed: () => openParentArea(context),
                 icon: const Icon(Icons.lock_outline_rounded),

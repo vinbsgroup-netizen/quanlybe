@@ -14,4 +14,6 @@
     <string name="overlay_settings_action">Nhập mã PIN</string>
     <string name="admin_explanation">Bật để bé không tự gỡ được ứng dụng. Ứng dụng không dùng quyền này vào việc gì khác. Muốn gỡ, bố mẹ tắt quyền này trước.</string>
     <string name="admin_disable_warning">Tắt quyền này thì bé có thể gỡ ứng dụng và chơi không giới hạn.</string>
+    <string name="update_download_failed">Chưa tải được bản mới. Kiểm tra mạng rồi thử lại nhé.</string>
+    <string name="update_install_failed">Chưa cài được bản mới. Kiểm tra bộ nhớ trống rồi thử lại nhé.</string>
 </resources>

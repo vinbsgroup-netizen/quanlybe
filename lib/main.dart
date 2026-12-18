@@ -54,6 +54,7 @@ class _QuanLyBeAppState extends State<QuanLyBeApp> {
     _syncTimer = Timer.periodic(_syncEvery, (_) {
       if (_hiddenAt == null && widget.state.status.linked) widget.state.sync();
     });
+    widget.state.checkUpdate();
   }
 
   Future<void> _onResume() async {
@@ -61,6 +62,7 @@ class _QuanLyBeAppState extends State<QuanLyBeApp> {
     final hiddenAt = _hiddenAt;
     _hiddenAt = null; // Hộp thoại hỏi quyền cũng gây resume mà không hề ẩn ứng dụng.
     if (hiddenAt != null) state.celebrating = null;
+    state.checkUpdate();
     await state.refresh();
     final away = hiddenAt == null ? Duration.zero : DateTime.now().difference(hiddenAt);
     final mustClose = state.status.settingsGate || away > _parentTimeout;

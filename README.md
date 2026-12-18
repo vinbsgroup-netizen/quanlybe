@@ -40,6 +40,9 @@ chơi trong ngày; đổi số phút, số bài, trình độ, dạng bài; cho 
   Bố mẹ phải tự chọn ứng dụng, vì Apple không cho đọc danh sách ứng dụng đã cài.
 - **Bài tập:** ba dạng, bốn trình độ từ Mầm non đến Lớp 3. Máy không nghe được giọng nói thì bài đọc
   chuyển sang dạng chọn đáp án.
+- **Cập nhật:** mỗi lần mở, bản Android hỏi máy chủ xem có bản mới không (tối đa một lần mỗi giờ). Có
+  thì hiện thông báo kèm nút "Cập nhật" trên máy của bố mẹ và trong khu vực bố mẹ trên máy của bé. Cách
+  phát hành bản mới: [server/README.md](server/README.md#phát-hành-bản-ứng-dụng-mới).
 - **Làm thử:** nút "Làm thử câu hỏi" ở màn đầu cho bố mẹ làm bài của từng lớp. Không cần tài khoản hay
   máy chủ, không tính giờ, không ghi vào báo cáo.
 - **Dữ liệu gửi lên máy chủ:** email của bố mẹ, tên của bé, và số liệu của ngày gần nhất: thời gian
@@ -107,6 +110,8 @@ Những điểm cần thử trên iPhone, vì chưa ai chạy lần nào:
   `android/app/build.gradle.kts`.
 - Đọc chính sách về ứng dụng giám sát. Manifest đã khai báo `isMonitoringTool` là `child_monitoring`.
 - Khai báo loại dịch vụ chạy nền `specialUse` trong Play Console.
+- Bỏ phần tự cập nhật: quyền `REQUEST_INSTALL_PACKAGES`, `Updater.kt` và `UpdateNotice`. Google Play cấm
+  ứng dụng tự cài bản mới từ nơi khác.
 
 **App Store**
 

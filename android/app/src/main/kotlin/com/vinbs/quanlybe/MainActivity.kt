@@ -18,6 +18,7 @@ import kotlin.concurrent.thread
 class MainActivity : FlutterActivity() {
 
     private val guard by lazy { Guard.get(this) }
+    private val updater by lazy { Updater(applicationContext) }
     private var pendingGate: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -99,6 +100,13 @@ class MainActivity : FlutterActivity() {
             "openPermission" -> {
                 openPermission(call.arguments as String)
                 result.success(null)
+            }
+            "buildNumber" -> {
+                @Suppress("DEPRECATION")
+                result.success(packageManager.getPackageInfo(packageName, 0).versionCode)
+            }
+            "installUpdate" -> updater.install(call.arguments as String) { error ->
+                if (error == null) result.success(null) else result.error("update", error, null)
             }
             "listApps" -> thread {
                 val apps = guard.catalog.listLaunchable()

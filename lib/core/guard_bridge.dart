@@ -139,6 +139,12 @@ class GuardBridge {
 
   // --- Chỉ Android ---
 
+  /// Số bản dựng đang cài, là phần sau dấu + của `version` trong pubspec.yaml.
+  Future<int> buildNumber() async => (await _channel.invokeMethod<int>('buildNumber'))!;
+
+  /// Tải bản mới rồi mở hộp thoại cài của Android. Lỗi trả về là [PlatformException] kèm lời giải thích.
+  Future<void> installUpdate(String url) => _channel.invokeMethod('installUpdate', url);
+
   Future<void> allowSettings() => _channel.invokeMethod('allowSettings');
 
   Future<void> clearGate() => _channel.invokeMethod('clearGate');

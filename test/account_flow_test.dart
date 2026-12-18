@@ -19,6 +19,9 @@ class FakeDevice {
   bool ready = false;
   bool activated = false;
 
+  /// Địa chỉ bản mới mà ứng dụng vừa nhờ cài.
+  String? installing;
+
   void install(TestDefaultBinaryMessenger messenger) {
     messenger.setMockMethodCallHandler(const MethodChannel('quanlybe/guard'), (call) async {
       switch (call.method) {
@@ -43,6 +46,13 @@ class FakeDevice {
           linked = true;
         case 'configure':
           ready = (call.arguments as Map)['ready'] as bool? ?? ready;
+        case 'buildNumber':
+          return 2;
+        case 'installUpdate':
+          if (installing != null) {
+            throw PlatformException(code: 'update', message: 'Mất mạng.');
+          }
+          installing = call.arguments as String;
       }
       return null;
     });
@@ -54,11 +64,15 @@ class FakeServer {
   Map<String, dynamic>? child;
   final requests = <String>[];
 
+  /// Bản ứng dụng mới nhất đã phát hành.
+  Map<String, dynamic>? release;
+
   /// Giữ lại câu trả lời cho lần tải danh sách tới.
   Completer<void>? holdList;
 
   late final client = MockClient((request) async {
     final path = request.url.path.replaceFirst('/api/', '');
+    if (path == 'release') return _json({'android': release});
     requests.add('${request.method} $path');
     final body = request.body.isEmpty
         ? const <String, dynamic>{}
@@ -260,6 +274,53 @@ void main() {
     expect(find.text('Đăng nhập tài khoản quản trị'), findsOneWidget);
     expect(find.text('bome@example.com'), findsOneWidget);
     expect(find.textContaining('Phiên đăng nhập đã hết hạn'), findsOneWidget);
+  });
+
+  group('bản mới', () {
+    const newer = {'version': '1.2.0', 'build': 3, 'url': 'https://may-chu/quanlybe-1.2.0-3.apk'};
+    const signedIn = {'role': 'admin', 'adminToken': 'tok'};
+
+    testWidgets('báo cho bố mẹ và cài khi bấm nút', (tester) async {
+      server.release = newer;
+      await start(tester, prefs: signedIn);
+      expect(find.text('Có bản mới 1.2.0'), findsOneWidget);
+
+      await tester.tap(find.text('Cập nhật'));
+      await tester.pumpAndSettle();
+      expect(device.installing, newer['url']);
+
+      await tester.tap(find.text('Cập nhật'));
+      await tester.pumpAndSettle();
+      expect(find.text('Mất mạng.'), findsOneWidget);
+      expect(find.text('Cập nhật'), findsOneWidget, reason: 'bấm lại được sau khi lỗi');
+    });
+
+    testWidgets('đang dùng bản mới nhất thì không báo', (tester) async {
+      server.release = {...newer, 'build': 2};
+      await start(tester, prefs: signedIn);
+      expect(find.textContaining('Có bản mới'), findsNothing);
+    });
+
+    testWidgets('máy của bé chỉ nhắc, nút cập nhật nằm sau mã PIN', (tester) async {
+      server.release = newer;
+      device.linked = true;
+      await start(tester, prefs: {'setupDone': true});
+      expect(find.textContaining('Có bản mới'), findsOneWidget);
+      expect(find.text('Cập nhật'), findsNothing);
+    });
+
+    testWidgets('mở lại ứng dụng thì hỏi lại nếu lần trước không hỏi được', (tester) async {
+      server.release = {'build': 'hỏng'};
+      await start(tester, prefs: signedIn);
+      expect(find.textContaining('Có bản mới'), findsNothing);
+
+      server.release = newer;
+      for (final state in ['inactive', 'hidden', 'paused', 'hidden', 'inactive', 'resumed']) {
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.values.byName(state));
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('Có bản mới 1.2.0'), findsOneWidget);
+    });
   });
 
   group('AdminState', () {
