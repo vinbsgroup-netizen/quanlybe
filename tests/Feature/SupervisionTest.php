@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Child;
+use App\Models\Device;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
@@ -43,12 +44,22 @@ class SupervisionTest extends TestCase
             ->assertOk()->json('child.id');
     }
 
-    private function link(string $admin, int $id): string
+    /** Liên kết một máy mới cho bé. Trả về token của máy. */
+    private function link(string $admin, int $id, string $platform = 'android'): string
     {
         $code = $this->api('POST', "children/$id/code", [], $admin)->assertOk()->json('code');
 
-        return $this->api('POST', 'device/link', ['code' => $code, 'platform' => 'android'])
+        return $this->api('POST', 'device/link', ['code' => $code, 'platform' => $platform])
             ->assertOk()->json('token');
+    }
+
+    /** Mã máy mới nhất của một bé, theo góc nhìn tài khoản quản trị. */
+    private function lastDeviceId(string $admin, int $childId): int
+    {
+        $devices = collect($this->api('GET', 'children', [], $admin)->json('children'))
+            ->firstWhere('id', $childId)['devices'];
+
+        return collect($devices)->max('id');
     }
 
     public function test_chuc_nang_chi_bat_khi_tai_khoan_quan_tri_kich_hoat(): void
@@ -68,29 +79,34 @@ class SupervisionTest extends TestCase
         $this->api('POST', 'device/sync', self::REPORT, $device)->assertJsonPath('child.active', false);
     }
 
-    public function test_may_cua_be_khong_tu_kich_hoat_duoc(): void
+    public function test_may_cua_be_khong_lam_duoc_viec_cua_quan_tri(): void
     {
         $admin = $this->admin();
         $id = $this->child($admin);
         $device = $this->link($admin, $id);
+        $deviceId = $this->lastDeviceId($admin, $id);
 
         $this->api('PATCH', "children/$id", ['active' => true], $device)->assertForbidden();
         $this->api('GET', 'children', [], $device)->assertForbidden();
-        $this->api('POST', "children/$id/grant", [], $device)->assertForbidden();
+        $this->api('POST', "devices/$deviceId/grant", [], $device)->assertForbidden();
         $this->api('POST', 'device/sync', self::REPORT + ['active' => true], $device)->assertOk();
         $this->assertFalse(Child::find($id)->active);
         $this->api('POST', 'device/sync', self::REPORT, $admin)->assertForbidden();
     }
 
-    public function test_khong_dung_duoc_tai_khoan_con_cua_nguoi_khac(): void
+    public function test_khong_dung_duoc_cua_nguoi_khac(): void
     {
-        $id = $this->child($this->admin());
+        $admin = $this->admin();
+        $id = $this->child($admin);
+        $this->link($admin, $id);
+        $deviceId = $this->lastDeviceId($admin, $id);
         $other = $this->admin('nguoi-khac@example.com');
 
         $this->api('GET', 'children', [], $other)->assertOk()->assertJsonCount(0, 'children');
         $this->api('PATCH', "children/$id", ['active' => true], $other)->assertNotFound();
         $this->api('POST', "children/$id/code", [], $other)->assertNotFound();
-        $this->api('POST', "children/$id/grant", [], $other)->assertNotFound();
+        $this->api('POST', "devices/$deviceId/grant", [], $other)->assertNotFound();
+        $this->api('DELETE', "devices/$deviceId", [], $other)->assertNotFound();
         $this->api('DELETE', "children/$id", [], $other)->assertNotFound();
         $this->api('GET', 'children')->assertUnauthorized();
     }
@@ -98,13 +114,34 @@ class SupervisionTest extends TestCase
     public function test_quan_tri_xem_duoc_gio_choi_va_cau_hoi(): void
     {
         $admin = $this->admin();
-        $device = $this->link($admin, $this->child($admin));
+        $id = $this->child($admin);
+        $device = $this->link($admin, $id);
         $this->api('POST', 'device/sync', self::REPORT, $device)->assertOk();
 
         $this->api('GET', 'children', [], $admin)->assertOk()
-            ->assertJson(['children' => [['report' => self::REPORT]]])
-            ->assertJsonPath('children.0.platform', 'android')
+            ->assertJson(['children' => [['devices' => [['report' => self::REPORT]]]]])
+            ->assertJsonPath('children.0.devices.0.platform', 'android')
             ->assertJsonMissingPath('children.0.link_code_hash');
+    }
+
+    public function test_mot_be_dung_nhieu_may(): void
+    {
+        $admin = $this->admin();
+        $id = $this->child($admin);
+        $phone = $this->link($admin, $id, 'android');
+        $tablet = $this->link($admin, $id, 'android');
+
+        // Cả hai máy vẫn liên kết; máy cũ không bị ngắt khi thêm máy mới.
+        $this->api('POST', 'device/sync', self::REPORT, $phone)->assertOk();
+        $this->api('POST', 'device/sync', self::REPORT, $tablet)->assertOk();
+
+        $devices = $this->api('GET', 'children', [], $admin)->assertOk()
+            ->assertJsonCount(2, 'children.0.devices')->json('children.0.devices');
+        // Cho máy đầu chơi thêm: chỉ máy đó đổi grants.
+        $first = $devices[0]['id'];
+        $this->api('POST', "devices/$first/grant", [], $admin)->assertOk();
+        $after = $this->api('GET', 'children', [], $admin)->json('children.0.devices');
+        $this->assertSame([1, 0], [$after[0]['grants'], $after[1]['grants']]);
     }
 
     public function test_may_vua_lien_ket_gui_bao_cao_rong(): void
@@ -139,36 +176,51 @@ class SupervisionTest extends TestCase
         $this->api('POST', 'device/link', ['code' => 'AAAA-AAAB', 'platform' => 'ios'])->assertTooManyRequests();
     }
 
-    public function test_lien_ket_may_moi_thi_may_cu_mat_lien_ket(): void
-    {
-        $admin = $this->admin();
-        $id = $this->child($admin);
-        $old = $this->link($admin, $id);
-        $new = $this->link($admin, $id);
-
-        $this->api('POST', 'device/sync', self::REPORT, $old)->assertUnauthorized()->assertJsonPath('code', 'unlinked');
-        $this->api('POST', 'device/sync', self::REPORT, $new)->assertOk();
-    }
-
     public function test_cho_choi_them(): void
     {
         $admin = $this->admin();
         $id = $this->child($admin);
         $device = $this->link($admin, $id);
+        $deviceId = $this->lastDeviceId($admin, $id);
 
-        $this->api('POST', "children/$id/grant", [], $admin)->assertJsonPath('child.grants', 1);
+        $this->api('POST', "devices/$deviceId/grant", [], $admin)->assertJsonPath('child.devices.0.grants', 1);
         $this->api('POST', 'device/sync', self::REPORT, $device)->assertJsonPath('child.grants', 1);
     }
 
-    public function test_go_may_xoa_bao_cao(): void
+    public function test_go_may_xoa_may_khoi_be(): void
     {
         $admin = $this->admin();
-        $device = $this->link($admin, $this->child($admin));
+        $id = $this->child($admin);
+        $device = $this->link($admin, $id);
         $this->api('POST', 'device/sync', self::REPORT, $device);
 
         $this->api('DELETE', 'device', [], $device)->assertNoContent();
-        $this->api('GET', 'children', [], $admin)->assertJsonPath('children.0.linked_at', null)
-            ->assertJsonPath('children.0.report', null);
+        $this->api('GET', 'children', [], $admin)->assertJsonCount(0, 'children.0.devices');
+        // Token của máy đã gỡ không dùng được nữa.
+        $this->api('POST', 'device/sync', self::REPORT, $device)->assertUnauthorized();
+    }
+
+    public function test_quan_tri_go_mot_may_cu_the(): void
+    {
+        $admin = $this->admin();
+        $id = $this->child($admin);
+        $this->link($admin, $id);
+        $this->link($admin, $id);
+        $devices = $this->api('GET', 'children', [], $admin)->json('children.0.devices');
+
+        $this->api('DELETE', "devices/{$devices[0]['id']}", [], $admin)->assertOk()
+            ->assertJsonCount(1, 'child.devices')->assertJsonPath('child.devices.0.id', $devices[1]['id']);
+    }
+
+    public function test_doi_ten_may(): void
+    {
+        $admin = $this->admin();
+        $id = $this->child($admin);
+        $this->link($admin, $id);
+        $deviceId = $this->lastDeviceId($admin, $id);
+
+        $this->api('PATCH', "devices/$deviceId", ['name' => 'Máy tính bảng'], $admin)->assertOk()
+            ->assertJsonPath('child.devices.0.name', 'Máy tính bảng');
     }
 
     public function test_cai_dat_sai_bi_tu_choi(): void
@@ -206,7 +258,9 @@ class SupervisionTest extends TestCase
 
         $this->api('DELETE', 'account', ['password' => 'sai'], $admin)->assertUnprocessable();
         $this->api('DELETE', 'account', ['password' => 'mat-khau-thu'], $admin)->assertNoContent();
-        $this->api('POST', 'device/sync', self::REPORT, $device)->assertUnauthorized()->assertJsonPath('code', 'unlinked');
-        $this->assertSame([0, 0, 0], [User::count(), Child::count(), PersonalAccessToken::count()]);
+        $this->api('POST', 'device/sync', self::REPORT, $device)->assertUnauthorized();
+        $this->assertSame([0, 0, 0, 0], [
+            User::count(), Child::count(), Device::count(), PersonalAccessToken::count(),
+        ]);
     }
 }

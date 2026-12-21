@@ -3,17 +3,16 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Tài khoản con. Không có mật khẩu: máy của bé đăng nhập bằng mã liên kết do tài khoản quản trị tạo.
+ * Hồ sơ một bé: cài đặt bài tập dùng chung cho mọi máy của bé, và mã liên kết. Trạng thái của từng
+ * máy nằm ở {@see Device}. Không có mật khẩu: máy đăng nhập bằng mã liên kết do bố mẹ tạo.
  */
 #[Fillable(['name', 'active', 'session_minutes', 'required_count', 'level', 'kinds'])]
-class Child extends Authenticatable
+class Child extends Model
 {
-    use HasApiTokens;
-
     // Các giá trị này phải trùng tên enum Level và ExerciseKind trong ứng dụng.
     public const LEVELS = ['preschool', 'grade1', 'grade2', 'grade3'];
 
@@ -32,7 +31,6 @@ class Child extends Authenticatable
         'required_count' => 3,
         'level' => 'grade1',
         'kinds' => '["readNumber","readText","math"]',
-        'grants' => 0,
     ];
 
     protected function casts(): array
@@ -40,16 +38,19 @@ class Child extends Authenticatable
         return [
             'active' => 'boolean',
             'kinds' => 'array',
-            'report' => 'array',
             'link_code_expires_at' => 'datetime',
-            'linked_at' => 'datetime',
-            'seen_at' => 'datetime',
         ];
     }
 
     protected static function booted(): void
     {
-        static::deleting(fn (Child $child) => $child->tokens()->delete());
+        // Xoá bé thì xoá các máy của bé (kèm token và ảnh màn hình của từng máy).
+        static::deleting(fn (Child $child) => $child->devices->each->delete());
+    }
+
+    public function devices(): HasMany
+    {
+        return $this->hasMany(Device::class);
     }
 
     /** Tạo mã liên kết mới, mã cũ hết hiệu lực. Máy chủ chỉ giữ bản băm. */
@@ -67,8 +68,8 @@ class Child extends Authenticatable
         return substr($code, 0, 4).'-'.substr($code, 4);
     }
 
-    /** Đổi mã lấy tài khoản con. Mỗi mã chỉ dùng được một lần. */
-    public static function claim(string $code, string $platform): ?self
+    /** Đổi mã lấy hồ sơ bé. Mỗi mã chỉ dùng được một lần. Gọi xong thì tạo một máy mới cho bé. */
+    public static function claimCode(string $code): ?self
     {
         $hash = self::hashCode($code);
         $child = self::where('link_code_hash', $hash)->where('link_code_expires_at', '>', now())->first();
@@ -77,10 +78,6 @@ class Child extends Authenticatable
         $claimed = $child && self::whereKey($child->id)->where('link_code_hash', $hash)->update([
             'link_code_hash' => null,
             'link_code_expires_at' => null,
-            'platform' => $platform,
-            'linked_at' => now(),
-            'seen_at' => now(),
-            'report' => null,
         ]);
 
         return $claimed ? $child->refresh() : null;
@@ -93,21 +90,19 @@ class Child extends Authenticatable
         return hash_hmac('sha256', $plain, config('app.key'));
     }
 
-    public function unlinkDevice(): void
+    /** Cài đặt dùng chung, gửi xuống mọi máy của bé. */
+    public function settings(): array
     {
-        $this->tokens()->delete();
-        $this->forceFill(['platform' => null, 'linked_at' => null, 'seen_at' => null, 'report' => null])->save();
+        return $this->only(['name', 'active', 'session_minutes', 'required_count', 'level', 'kinds']);
     }
 
-    /** Phần gửi xuống máy của bé. */
-    public function config(): array
-    {
-        return $this->only(['name', 'active', 'session_minutes', 'required_count', 'level', 'kinds', 'grants']);
-    }
-
-    /** Phần hiện cho tài khoản quản trị. */
+    /** Phần hiện cho tài khoản quản trị: cài đặt chung kèm danh sách máy. */
     public function overview(): array
     {
-        return ['id' => $this->id, ...$this->config(), ...$this->only(['platform', 'linked_at', 'seen_at', 'report'])];
+        return [
+            'id' => $this->id,
+            ...$this->settings(),
+            'devices' => $this->devices->map->overview()->values()->all(),
+        ];
     }
 }

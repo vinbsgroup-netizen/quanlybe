@@ -52,7 +52,7 @@ cd ~/quanlybe.vi-sos.com && bash deploy.sh
 1. Tăng `version` trong `pubspec.yaml`, ví dụ `1.2.0+3`. Số sau dấu `+` phải lớn hơn bản trước, vì ứng dụng
    chỉ so số này.
 2. Build: `flutter build apk --release --dart-define=SERVER_URL=https://quanlybe.vi-sos.com`.
-3. Đổi tên `build/app/outputs/flutter-apk/app-release.apk` thành `quanlybe-1.2.0-3.apk`, đúng với `version`.
+3. Đổi tên `build/app/outputs/flutter-apk/app-direct-release.apk` thành `quanlybe-1.2.0-3.apk`, đúng với `version`.
    Sai số này thì điện thoại báo có bản mới mãi, hoặc không báo.
 4. Tải tệp lên `~/quanlybe.vi-sos.com/public/download` bằng cPanel > File Manager. Không cần chạy `deploy.sh`.
 

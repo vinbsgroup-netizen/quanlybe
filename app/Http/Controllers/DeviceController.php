@@ -3,11 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Child;
+use App\Models\Screenshot;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 
-/** Các việc máy của bé làm. */
+/** Các việc một máy của bé làm. */
 class DeviceController extends Controller
 {
     public function link(Request $request): array
@@ -16,15 +17,19 @@ class DeviceController extends Controller
             'code' => ['required', 'string', 'max:20'],
             'platform' => ['required', 'in:android,ios'],
         ]);
-        $child = Child::claim($data['code'], $data['platform']);
+        $child = Child::claimCode($data['code']);
         abort_unless((bool) $child, 422, 'Mã liên kết không đúng hoặc đã hết hạn. Bố mẹ tạo mã mới rồi thử lại nhé.');
 
-        // Mỗi tài khoản con chỉ gắn với một máy; máy cũ mất liên kết.
-        $child->tokens()->delete();
+        // Thêm một máy mới cho bé; các máy khác của bé vẫn giữ nguyên.
+        $device = $child->devices()->create([
+            'platform' => $data['platform'],
+            'linked_at' => now(),
+            'seen_at' => now(),
+        ]);
 
         return [
-            'token' => $child->createToken('device', ['device'])->plainTextToken,
-            'child' => $child->config(),
+            'token' => $device->createToken('device', ['device'])->plainTextToken,
+            'child' => $device->config(),
         ];
     }
 
@@ -52,16 +57,66 @@ class DeviceController extends Controller
             'questions.*.solution' => ['required', 'string', 'max:200'],
             'questions.*.given' => ['nullable', 'string', 'max:200'],
             'questions.*.correct' => ['nullable', 'boolean'],
+            // Ba trường này vắng mặt khi máy chạy bản cũ, hoặc máy không hỗ trợ.
+            // Máy đã bật quyền cho bố mẹ xem màn hình chưa. iOS không có chức năng này.
+            'screen' => ['nullable', 'boolean'],
+            // Máy đang dùng một bộ lọc chặn web người lớn.
+            'web_filter' => ['nullable', 'boolean'],
+            // Máy đã cấp quyền vị trí chưa. Null khi máy chạy bản cũ.
+            'location' => ['nullable', 'boolean'],
         ]);
-        $child = $request->user();
-        $child->forceFill(['report' => $report, 'seen_at' => now()])->save();
+        $device = $request->user();
+        $device->forceFill(['report' => $report, 'seen_at' => now()])->save();
+        // Không có lịch chạy định kỳ trên hosting, nên dọn ảnh cũ mỗi khi có máy đồng bộ.
+        Screenshot::dropExpired();
 
-        return ['child' => $child->config()];
+        return ['child' => $device->config()];
     }
 
+    /** Ảnh màn hình mới nhất, chỉ nhận khi bố mẹ đang mở trang xem màn hình của máy này. */
+    public function screen(Request $request): array
+    {
+        $data = $request->validate([
+            'image' => ['required', 'string', 'max:'.Screenshot::MAX_BASE64],
+            'app' => ['nullable', 'string', 'max:200'],
+        ]);
+        $device = $request->user();
+        if (! $device->watched()) {
+            return ['watch' => false];
+        }
+        $jpeg = base64_decode($data['image'], true);
+        abort_unless($jpeg !== false && str_starts_with($jpeg, "\xFF\xD8\xFF"), 422, 'Ảnh không hợp lệ.');
+        $device->screenshot()->updateOrCreate([], [
+            'image' => $data['image'], 'app' => $data['app'] ?? null, 'taken_at' => now(),
+        ]);
+
+        return ['watch' => true];
+    }
+
+    /** Vị trí mới nhất, chỉ nhận khi bố mẹ đang mở trang vị trí của máy này. */
+    public function location(Request $request): array
+    {
+        $data = $request->validate([
+            'lat' => ['required', 'numeric', 'between:-90,90'],
+            'lng' => ['required', 'numeric', 'between:-180,180'],
+            'accuracy' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+        ]);
+        $device = $request->user();
+        if (! $device->located()) {
+            return ['locate' => false];
+        }
+        $device->forceFill([
+            'latitude' => $data['lat'], 'longitude' => $data['lng'],
+            'accuracy' => $data['accuracy'] ?? null, 'located_at' => now(),
+        ])->save();
+
+        return ['locate' => true];
+    }
+
+    /** Máy tự gỡ liên kết: xoá hẳn máy này khỏi hồ sơ bé. */
     public function destroy(Request $request): Response
     {
-        $request->user()->unlinkDevice();
+        $request->user()->delete();
 
         return response()->noContent();
     }

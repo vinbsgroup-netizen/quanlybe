@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ChildController;
+use App\Http\Controllers\DeviceAdminController;
 use App\Http\Controllers\DeviceController;
 use App\Http\Controllers\ReleaseController;
 use Illuminate\Support\Facades\Route;
@@ -25,11 +26,21 @@ Route::middleware(['auth:sanctum', 'ability:admin', 'throttle:120,1'])->group(fu
     Route::patch('children/{id}', [ChildController::class, 'update']);
     Route::delete('children/{id}', [ChildController::class, 'destroy']);
     Route::post('children/{id}/code', [ChildController::class, 'code']);
-    Route::post('children/{id}/grant', [ChildController::class, 'grant']);
+
+    // Thao tác lên một máy cụ thể của bé.
+    Route::patch('devices/{id}', [DeviceAdminController::class, 'update']);
+    Route::delete('devices/{id}', [DeviceAdminController::class, 'destroy']);
+    Route::post('devices/{id}/grant', [DeviceAdminController::class, 'grant']);
+    Route::post('devices/{id}/screen', [DeviceAdminController::class, 'screen']);
+    Route::delete('devices/{id}/screen', [DeviceAdminController::class, 'stopScreen']);
+    Route::post('devices/{id}/locate', [DeviceAdminController::class, 'locate']);
+    Route::delete('devices/{id}/locate', [DeviceAdminController::class, 'stopLocate']);
 });
 
 // Máy của bé.
 Route::middleware(['auth:sanctum', 'ability:device', 'throttle:60,1'])->group(function () {
     Route::post('device/sync', [DeviceController::class, 'sync']);
+    Route::post('device/screen', [DeviceController::class, 'screen']);
+    Route::post('device/location', [DeviceController::class, 'location']);
     Route::delete('device', [DeviceController::class, 'destroy']);
 });

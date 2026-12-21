@@ -76,7 +76,7 @@ main() {
     fi
   fi
   "$PHP" artisan migrate --force
-  # Máy chủ này không có trang giao diện nào nên bỏ qua bước views.
+  # Hai trang web (chính sách quyền riêng tư, xoá tài khoản) tự biên dịch lần đầu mở, không cần lưu sẵn.
   "$PHP" artisan optimize --except=views
 
   step "Kiểm tra trang"
