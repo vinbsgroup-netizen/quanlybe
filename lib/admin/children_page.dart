@@ -10,25 +10,199 @@ import 'admin_state.dart';
 import 'child_account.dart';
 import 'child_page.dart';
 
-/// Danh sách tài khoản con của tài khoản quản trị.
-class ChildrenPage extends StatelessWidget {
+/// Màn hình chính của bố mẹ: ba mục ở thanh dưới — Các bé, Thiết bị, Cài đặt.
+class ChildrenPage extends StatefulWidget {
   const ChildrenPage({super.key});
 
-  Future<void> _add(BuildContext context, AdminState admin) async {
-    final id = await showDialog<int>(
-      context: context,
-      builder: (_) => _NewChildDialog(admin: admin),
-    );
-    if (id != null && context.mounted) _open(context, admin, id);
-  }
+  @override
+  State<ChildrenPage> createState() => _ChildrenPageState();
+}
 
-  void _open(BuildContext context, AdminState admin, int id) => Navigator.of(context).push(
+class _ChildrenPageState extends State<ChildrenPage> {
+  int _index = 0;
+
+  static const _titles = ['Các bé', 'Thiết bị', 'Cài đặt'];
+
+  void _open(AdminState admin, int id) => Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => ChildPage(admin: admin, id: id),
     ),
   );
 
-  Future<void> _signOut(BuildContext context, AdminState admin) async {
+  Future<void> _add(AdminState admin) async {
+    final id = await showDialog<int>(
+      context: context,
+      builder: (_) => _NewChildDialog(admin: admin),
+    );
+    if (id != null && mounted) _open(admin, id);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final admin = AppScope.read(context).admin;
+    return Scaffold(
+      appBar: AppBar(title: Text(_titles[_index])),
+      body: IndexedStack(
+        index: _index,
+        children: [
+          _ChildrenTab(admin: admin, onOpen: (id) => _open(admin, id)),
+          _DevicesTab(admin: admin, onOpen: (id) => _open(admin, id)),
+          _SettingsTab(admin: admin),
+        ],
+      ),
+      floatingActionButton: _index == 0
+          ? FloatingActionButton.extended(
+              onPressed: () => _add(admin),
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Thêm bé', style: TextStyle(fontSize: 17)),
+            )
+          : null,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: (i) => setState(() => _index = i),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.escalator_warning_outlined),
+            selectedIcon: Icon(Icons.escalator_warning),
+            label: 'Các bé',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.devices_outlined),
+            selectedIcon: Icon(Icons.devices),
+            label: 'Thiết bị',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            selectedIcon: Icon(Icons.settings),
+            label: 'Cài đặt',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Danh sách các bé.
+class _ChildrenTab extends StatelessWidget {
+  const _ChildrenTab({required this.admin, required this.onOpen});
+
+  final AdminState admin;
+  final ValueChanged<int> onOpen;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: admin,
+    builder: (context, _) {
+      final children = admin.children;
+      return RefreshIndicator(
+        onRefresh: admin.refresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.only(bottom: 96),
+          children: [
+            const UpdateNotice(),
+            if (admin.problem case final problem?) ProblemNote(problem),
+            if (children == null && admin.problem == null)
+              const Padding(
+                padding: EdgeInsets.only(top: 80),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            if (children != null && children.isEmpty)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(24, 60, 24, 0),
+                child: Text(
+                  'Chưa có bé nào. Bấm “Thêm bé”, rồi mở bé đó và bấm “Thêm máy” để liên kết máy '
+                  'của bé.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 18, color: Palette.muted),
+                ),
+              ),
+            for (final child in children ?? const <ChildAccount>[])
+              ListTile(
+                leading: Icon(
+                  child.watching ? Icons.verified_user_rounded : Icons.shield_outlined,
+                  color: child.watching ? Palette.leaf : Palette.muted,
+                  size: 32,
+                ),
+                title: Text(
+                  child.name,
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+                ),
+                subtitle: Text(child.statusLine, style: const TextStyle(fontSize: 16)),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => onOpen(child.id),
+              ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+/// Tất cả các máy cần giám sát, gộp từ mọi bé.
+class _DevicesTab extends StatelessWidget {
+  const _DevicesTab({required this.admin, required this.onOpen});
+
+  final AdminState admin;
+  final ValueChanged<int> onOpen;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: admin,
+    builder: (context, _) {
+      final children = admin.children;
+      final rows = [
+        for (final child in children ?? const <ChildAccount>[])
+          for (final device in child.devices) (child: child, device: device),
+      ];
+      return RefreshIndicator(
+        onRefresh: admin.refresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.only(bottom: 40),
+          children: [
+            if (admin.problem case final problem?) ProblemNote(problem),
+            if (children != null && rows.isEmpty)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(24, 60, 24, 0),
+                child: Text(
+                  'Chưa có máy nào được liên kết. Vào mục “Các bé”, mở một bé rồi bấm “Thêm máy”.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 18, color: Palette.muted),
+                ),
+              ),
+            for (final row in rows)
+              ListTile(
+                leading: Icon(
+                  row.device.isIPhone ? Icons.phone_iphone_rounded : Icons.phone_android_rounded,
+                  color: row.device.online ? Palette.leaf : Palette.muted,
+                  size: 30,
+                ),
+                title: Text(
+                  '${row.child.name} · ${row.device.label}',
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                ),
+                subtitle: Text(
+                  row.device.statusLine(row.child.active),
+                  style: const TextStyle(fontSize: 15),
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => onOpen(row.child.id),
+              ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+/// Cài đặt tài khoản bố mẹ.
+class _SettingsTab extends StatelessWidget {
+  const _SettingsTab({required this.admin});
+
+  final AdminState admin;
+
+  Future<void> _signOut(BuildContext context) async {
     final agreed = await confirm(
       context,
       title: 'Đăng xuất?',
@@ -38,94 +212,41 @@ class ChildrenPage extends StatelessWidget {
     if (agreed) await admin.signOut();
   }
 
-  void _deleteAccount(BuildContext context, AdminState admin) => showDialog<void>(
-    context: context,
-    builder: (_) => _DeleteAccountDialog(admin: admin),
-  );
-
   @override
-  Widget build(BuildContext context) {
-    final admin = AppScope.read(context).admin;
-    return ListenableBuilder(
-      listenable: admin,
-      builder: (context, _) {
-        final children = admin.children;
-        return Scaffold(
-          appBar: AppBar(
-            title: const Text('Các bé'),
-            actions: [
-              PopupMenuButton<void Function()>(
-                tooltip: 'Tài khoản',
-                onSelected: (action) => action(),
-                itemBuilder: (_) => [
-                  PopupMenuItem(enabled: false, child: Text(admin.email)),
-                  PopupMenuItem(
-                    value: () => _signOut(context, admin),
-                    child: const Text('Đăng xuất'),
-                  ),
-                  PopupMenuItem(
-                    value: () => _deleteAccount(context, admin),
-                    child: const Text('Xoá tài khoản'),
-                  ),
-                  const PopupMenuItem(
-                    value: openPrivacyPolicy,
-                    child: Text('Chính sách quyền riêng tư'),
-                  ),
-                ],
-              ),
-            ],
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: admin,
+    builder: (context, _) => ListView(
+      padding: const EdgeInsets.only(bottom: 40),
+      children: [
+        ListTile(
+          leading: const Icon(Icons.account_circle_outlined, size: 32),
+          title: const Text('Tài khoản bố mẹ', style: titleStyle),
+          subtitle: Text(admin.email, style: const TextStyle(fontSize: 16)),
+        ),
+        const Divider(),
+        ListTile(
+          leading: const Icon(Icons.logout_rounded),
+          title: const Text('Đăng xuất', style: titleStyle),
+          onTap: () => _signOut(context),
+        ),
+        ListTile(
+          leading: const Icon(Icons.privacy_tip_outlined),
+          title: const Text('Chính sách quyền riêng tư', style: titleStyle),
+          onTap: openPrivacyPolicy,
+        ),
+        const Divider(),
+        ListTile(
+          leading: const Icon(Icons.delete_forever_outlined, color: Palette.coral),
+          title: const Text('Xoá tài khoản', style: TextStyle(fontSize: 18, color: Palette.coral)),
+          subtitle: const Text('Xoá hẳn mọi bé và báo cáo trên máy chủ'),
+          onTap: () => showDialog<void>(
+            context: context,
+            builder: (_) => _DeleteAccountDialog(admin: admin),
           ),
-          floatingActionButton: children == null
-              ? null
-              : FloatingActionButton.extended(
-                  onPressed: () => _add(context, admin),
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text('Thêm bé', style: TextStyle(fontSize: 17)),
-                ),
-          body: RefreshIndicator(
-            onRefresh: admin.refresh,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: 96),
-              children: [
-                const UpdateNotice(),
-                if (admin.problem case final problem?) ProblemNote(problem),
-                if (children == null && admin.problem == null)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 80),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                if (children != null && children.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(24, 60, 24, 0),
-                    child: Text(
-                      'Chưa có tài khoản con. Bấm “Thêm bé”, rồi lấy mã để liên kết máy của bé.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 18, color: Palette.muted),
-                    ),
-                  ),
-                for (final child in children ?? const <ChildAccount>[])
-                  ListTile(
-                    leading: Icon(
-                      child.watching ? Icons.verified_user_rounded : Icons.shield_outlined,
-                      color: child.watching ? Palette.leaf : Palette.muted,
-                      size: 32,
-                    ),
-                    title: Text(
-                      child.name,
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: Text(child.statusLine, style: const TextStyle(fontSize: 16)),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => _open(context, admin, child.id),
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
+        ),
+      ],
+    ),
+  );
 }
 
 /// Dòng báo lần tải gần nhất không thành công, số liệu bên dưới có thể đã cũ.
