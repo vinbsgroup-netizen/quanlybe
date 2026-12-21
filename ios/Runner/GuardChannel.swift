@@ -130,6 +130,7 @@ final class GuardChannel {
       "apps": [String](),
       "results": log.results,
       "questions": log.questions,
+      "web_filter": play.active,
     ]
   }
 

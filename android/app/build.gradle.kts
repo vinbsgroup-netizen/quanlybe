@@ -1,7 +1,14 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Khoá tải lên Google Play. Cả key.properties lẫn tệp khoá đều không bao giờ đưa lên git.
+val uploadKey = Properties().apply {
+    rootProject.file("key.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 
 android {
@@ -27,11 +34,31 @@ android {
         versionName = flutter.versionName
     }
 
-    buildTypes {
-        release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+    signingConfigs {
+        if (!uploadKey.isEmpty) {
+            create("upload") {
+                storeFile = file(uploadKey.getProperty("storeFile"))
+                storePassword = uploadKey.getProperty("storePassword")
+                keyAlias = uploadKey.getProperty("keyAlias")
+                keyPassword = uploadKey.getProperty("keyPassword")
+            }
+        }
+    }
+
+    // Bản phát hành ký theo nơi phân phối; bản debug vẫn ký bằng khoá debug.
+    flavorDimensions += "store"
+    productFlavors {
+        // APK tải từ máy chủ của mình. Ứng dụng tự báo và cài bản mới, nên mọi bản phải ký cùng khoá
+        // với bản đã cài trên máy.
+        create("direct") {
+            dimension = "store"
             signingConfig = signingConfigs.getByName("debug")
+        }
+        // Google Play tự cập nhật ứng dụng và cấm ứng dụng tự cài bản mới. Thiếu key.properties thì
+        // AAB không được ký và Play Console từ chối.
+        create("play") {
+            dimension = "store"
+            signingConfig = signingConfigs.findByName("upload")
         }
     }
 }

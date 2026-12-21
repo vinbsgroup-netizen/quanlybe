@@ -8,26 +8,17 @@ import 'admin_area.dart';
 import 'admin_state.dart';
 import 'child_account.dart';
 import 'children_page.dart';
+import 'location_page.dart';
+import 'screen_page.dart';
 
-/// Giám sát và cài đặt cho một tài khoản con.
+/// Giám sát và cài đặt cho một bé. Cài đặt bài tập dùng chung; mỗi máy của bé có một khối riêng.
 class ChildPage extends StatelessWidget {
   const ChildPage({super.key, required this.admin, required this.id});
 
   final AdminState admin;
   final int id;
 
-  static const _shownQuestions = 5;
-
-  Future<void> _showCode(BuildContext context, ChildAccount child) async {
-    if (child.linked) {
-      final agreed = await confirm(
-        context,
-        title: 'Chuyển sang máy khác?',
-        body: 'Khi máy mới nhập mã, máy đang liên kết thôi bị giám sát.',
-        action: 'Lấy mã',
-      );
-      if (!agreed || !context.mounted) return;
-    }
+  Future<void> _addDevice(BuildContext context) async {
     String? code;
     await runAdmin(context, () async => code = await admin.createLinkCode(id));
     if (code == null || !context.mounted) return;
@@ -38,25 +29,10 @@ class ChildPage extends StatelessWidget {
     await admin.refresh();
   }
 
-  Future<void> _grant(BuildContext context, ChildAccount child) async {
-    final sent = await runAdmin(context, () => admin.grantSession(id));
-    if (!sent || !context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          child.isIPhone
-              ? 'Đã gửi. iPhone của bé nhận khi bé mở Quản Lý Bé.'
-              : 'Đã gửi. Máy của bé nhận trong khoảng 30 giây và được chơi '
-                    '${child.sessionMinutes} phút.',
-        ),
-      ),
-    );
-  }
-
   Future<void> _rename(BuildContext context, ChildAccount child) async {
     final name = await showDialog<String>(
       context: context,
-      builder: (_) => _RenameDialog(name: child.name),
+      builder: (_) => _RenameDialog(title: 'Đổi tên bé', name: child.name),
     );
     if (name != null && context.mounted) {
       await runAdmin(context, () => admin.update(id, name: name));
@@ -66,8 +42,8 @@ class ChildPage extends StatelessWidget {
   Future<void> _remove(BuildContext context, ChildAccount child) async {
     final agreed = await confirm(
       context,
-      title: 'Xoá tài khoản của ${child.name}?',
-      body: 'Báo cáo bị xoá hẳn và máy của bé thôi bị giám sát.',
+      title: 'Xoá hồ sơ của ${child.name}?',
+      body: 'Báo cáo bị xoá hẳn và mọi máy của bé thôi bị giám sát.',
       action: 'Xoá hẳn',
     );
     if (!agreed || !context.mounted) return;
@@ -83,7 +59,7 @@ class ChildPage extends StatelessWidget {
       if (child == null) {
         return Scaffold(
           appBar: AppBar(),
-          body: const Center(child: Text('Tài khoản con này không còn nữa.', style: titleStyle)),
+          body: const Center(child: Text('Hồ sơ bé này không còn nữa.', style: titleStyle)),
         );
       }
       return Scaffold(
@@ -91,18 +67,13 @@ class ChildPage extends StatelessWidget {
           title: Text(child.name),
           actions: [
             PopupMenuButton<void Function()>(
-              tooltip: 'Tài khoản của bé',
+              tooltip: 'Hồ sơ của bé',
               onSelected: (action) => action(),
               itemBuilder: (_) => [
                 PopupMenuItem(value: () => _rename(context, child), child: const Text('Đổi tên')),
-                if (child.linked)
-                  PopupMenuItem(
-                    value: () => _showCode(context, child),
-                    child: const Text('Chuyển sang máy khác'),
-                  ),
                 PopupMenuItem(
                   value: () => _remove(context, child),
-                  child: const Text('Xoá tài khoản này'),
+                  child: const Text('Xoá hồ sơ này'),
                 ),
               ],
             ),
@@ -119,74 +90,31 @@ class ChildPage extends StatelessWidget {
               value: child.active,
               onChanged: (value) => runAdmin(context, () => admin.update(id, active: value)),
             ),
-            if (!child.linked)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
-                child: FilledButton(
-                  onPressed: () => _showCode(context, child),
-                  child: const Text('Lấy mã liên kết'),
-                ),
-              ),
-            if (child.watching)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
-                child: OutlinedButton(
-                  onPressed: () => _grant(context, child),
-                  child: Text('Cho chơi ${child.sessionMinutes} phút, không cần làm bài'),
-                ),
-              ),
-            ..._questions(context, child),
-            ..._today(child),
             ..._settings(context, child),
+            const SectionHeader('Thiết bị của bé'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+              child: FilledButton.icon(
+                icon: const Icon(Icons.add_rounded),
+                onPressed: () => _addDevice(context),
+                label: const Text('Thêm máy'),
+              ),
+            ),
+            if (child.devices.isEmpty)
+              const _Note(
+                'Chưa có máy nào. Bấm “Thêm máy” để lấy mã, rồi nhập mã trên máy của bé. Mỗi máy của '
+                'bé thêm một lần; cùng bé dùng được nhiều máy.',
+              ),
+            for (final device in child.devices)
+              _DeviceSection(admin: admin, child: child, device: device),
           ],
         ),
       );
     },
   );
 
-  List<Widget> _questions(BuildContext context, ChildAccount child) {
-    final questions = child.today?.questions ?? const <AskedQuestion>[];
-    return [
-      const SectionHeader('Câu hỏi của bé hôm nay'),
-      if (questions.isEmpty)
-        const _Note('Chưa có câu nào. Khi bé hết giờ và làm bài, từng câu hỏi sẽ hiện ở đây.'),
-      for (final question in questions.take(_shownQuestions)) QuestionTile(question),
-      if (questions.length > _shownQuestions)
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: TextButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => QuestionsPage(admin: admin, id: id),
-                ),
-              ),
-              child: Text('Xem cả ${questions.length} câu', style: const TextStyle(fontSize: 17)),
-            ),
-          ),
-        ),
-    ];
-  }
-
-  List<Widget> _today(ChildAccount child) {
-    final today = child.today;
-    return [
-      const SectionHeader('Hôm nay'),
-      if (today == null)
-        const _Note('Hôm nay máy của bé chưa gửi báo cáo.')
-      else
-        TodaySummary(
-          played: today.played,
-          apps: today.apps,
-          locks: today.locks,
-          results: today.results,
-        ),
-    ];
-  }
-
   List<Widget> _settings(BuildContext context, ChildAccount child) => [
-    const SectionHeader('Giờ chơi và bài tập'),
+    const SectionHeader('Giờ chơi và bài tập (áp dụng cho mọi máy)'),
     _Choice<int>(
       title: 'Mỗi lượt chơi',
       value: child.sessionMinutes,
@@ -213,30 +141,209 @@ class ChildPage extends StatelessWidget {
       kinds: child.kinds,
       onChanged: (value) => runAdmin(context, () => admin.update(id, kinds: value)),
     ),
-    const SizedBox(height: 24),
-    const _Note(
-      'Ứng dụng nào bị tính giờ, mã PIN và quyền của máy: chỉnh trên máy của bé, trong “Dành cho '
-      'bố mẹ”.',
-    ),
   ];
 }
 
-/// Mọi câu hỏi gần đây trong ngày, mới nhất đứng đầu.
-class QuestionsPage extends StatelessWidget {
-  const QuestionsPage({super.key, required this.admin, required this.id});
+/// Một khối cho một máy của bé: trạng thái, các nút, báo cáo hôm nay, câu hỏi.
+class _DeviceSection extends StatelessWidget {
+  const _DeviceSection({required this.admin, required this.child, required this.device});
 
   final AdminState admin;
-  final int id;
+  final ChildAccount child;
+  final ChildDevice device;
+
+  static const _shownQuestions = 5;
+
+  Future<void> _grant(BuildContext context) async {
+    final sent = await runAdmin(context, () => admin.grantSession(device.id));
+    if (!sent || !context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          device.isIPhone
+              ? 'Đã gửi. iPhone của bé nhận khi bé mở Quản Lý Bé.'
+              : 'Đã gửi. ${device.label} nhận trong khoảng 30 giây và được chơi '
+                    '${child.sessionMinutes} phút.',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _rename(BuildContext context) async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (_) => _RenameDialog(title: 'Đổi tên máy', name: device.name ?? ''),
+    );
+    if (name != null && context.mounted) {
+      await runAdmin(context, () => admin.renameDevice(device.id, name));
+    }
+  }
+
+  Future<void> _remove(BuildContext context) async {
+    final agreed = await confirm(
+      context,
+      title: 'Gỡ ${device.label}?',
+      body:
+          'Máy này thôi bị giám sát và báo cáo của nó bị xoá. Các máy khác của bé vẫn giữ nguyên.',
+      action: 'Gỡ máy',
+    );
+    if (!agreed || !context.mounted) return;
+    await runAdmin(context, () => admin.removeDevice(device.id));
+  }
+
+  void _open(BuildContext context, Widget page) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+
+  @override
+  Widget build(BuildContext context) {
+    final today = device.today;
+    final questions = today?.questions ?? const <AskedQuestion>[];
+    return Card(
+      margin: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ListTile(
+              leading: Icon(
+                device.isIPhone ? Icons.phone_iphone_rounded : Icons.phone_android_rounded,
+                color: device.online ? Palette.leaf : Palette.muted,
+                size: 30,
+              ),
+              title: Text(
+                device.label,
+                style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
+              ),
+              subtitle: Text(device.statusLine(child.active), style: const TextStyle(fontSize: 15)),
+              trailing: PopupMenuButton<void Function()>(
+                tooltip: 'Máy này',
+                onSelected: (action) => action(),
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: () => _rename(context), child: const Text('Đổi tên máy')),
+                  PopupMenuItem(value: () => _remove(context), child: const Text('Gỡ máy')),
+                ],
+              ),
+            ),
+            if (device.watching(child.active))
+              _action(
+                context,
+                icon: Icons.videogame_asset_outlined,
+                label: 'Cho chơi ${child.sessionMinutes} phút, không cần làm bài',
+                onTap: () => _grant(context),
+              ),
+            if (!device.isIPhone) ...[
+              _action(
+                context,
+                icon: Icons.visibility_outlined,
+                label: 'Xem màn hình',
+                onTap: () => _open(context, ScreenPage(admin: admin, deviceId: device.id)),
+              ),
+              _action(
+                context,
+                icon: Icons.place_outlined,
+                label: 'Xem đang ở đâu',
+                onTap: () => _open(context, LocationPage(admin: admin, deviceId: device.id)),
+              ),
+            ],
+            _webFilter(),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 12, 20, 4),
+              child: Text('Hôm nay', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            ),
+            if (today == null)
+              const _Note('Hôm nay máy này chưa gửi báo cáo.')
+            else
+              TodaySummary(
+                played: today.played,
+                apps: today.apps,
+                locks: today.locks,
+                results: today.results,
+              ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 16, 20, 4),
+              child: Text(
+                'Câu hỏi hôm nay',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+              ),
+            ),
+            if (questions.isEmpty)
+              const _Note('Chưa có câu nào. Khi bé hết giờ và làm bài, từng câu hỏi hiện ở đây.'),
+            for (final question in questions.take(_shownQuestions)) QuestionTile(question),
+            if (questions.length > _shownQuestions)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: () => _open(
+                    context,
+                    QuestionsPage(admin: admin, deviceId: device.id, title: device.label),
+                  ),
+                  child: Text(
+                    'Xem cả ${questions.length} câu',
+                    style: const TextStyle(fontSize: 17),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _action(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
+    child: OutlinedButton.icon(icon: Icon(icon), onPressed: onTap, label: Text(label)),
+  );
+
+  Widget _webFilter() {
+    final on = device.report?.webFilter;
+    final text = switch ((on, device.isIPhone)) {
+      (true, true) => 'Đang bật bộ lọc web người lớn của Apple',
+      (_, true) => 'Tự bật khi bố mẹ kích hoạt giám sát',
+      (true, false) => 'Chặn web người lớn: đang bật',
+      (false, false) => 'Chặn web người lớn: chưa bật. Bật trong “Dành cho bố mẹ” > “Quyền của ứng dụng” trên máy này',
+      (null, false) => 'Chặn web người lớn: máy cần Android 9 trở lên và bản mới nhất',
+    };
+    return ListTile(
+      dense: true,
+      leading: Icon(
+        on == true ? Icons.verified_user_outlined : Icons.gpp_maybe_outlined,
+        color: on == true ? Palette.leaf : Palette.coral,
+        size: 26,
+      ),
+      title: Text(text, style: const TextStyle(fontSize: 15)),
+    );
+  }
+}
+
+/// Mọi câu hỏi gần đây trong ngày của một máy, mới nhất đứng đầu.
+class QuestionsPage extends StatelessWidget {
+  const QuestionsPage({
+    super.key,
+    required this.admin,
+    required this.deviceId,
+    required this.title,
+  });
+
+  final AdminState admin;
+  final int deviceId;
+  final String title;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Câu hỏi của bé hôm nay')),
+    appBar: AppBar(title: Text('Câu hỏi hôm nay · $title')),
     body: ListenableBuilder(
       listenable: admin,
       builder: (context, _) => ListView(
         padding: const EdgeInsets.only(bottom: 40),
         children: [
-          for (final question in admin.find(id)?.today?.questions ?? const <AskedQuestion>[])
+          for (final question
+              in admin.findDevice(deviceId)?.today?.questions ?? const <AskedQuestion>[])
             QuestionTile(question),
         ],
       ),
@@ -285,8 +392,8 @@ class _Note extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 20),
-    child: Text(text, style: const TextStyle(fontSize: 17, color: Palette.muted)),
+    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+    child: Text(text, style: const TextStyle(fontSize: 16, color: Palette.muted)),
   );
 }
 
@@ -380,7 +487,7 @@ class _CodeDialog extends StatelessWidget {
         const SizedBox(height: 16),
         const Text(
           'Trên máy của bé, mở Quản Lý Bé, chọn “Đây là máy của bé” rồi nhập mã này. Mã dùng được '
-          'một lần, trong 15 phút.',
+          'một lần, trong 15 phút. Mỗi máy cần một mã mới.',
           style: TextStyle(fontSize: 17),
         ),
       ],
@@ -390,8 +497,9 @@ class _CodeDialog extends StatelessWidget {
 }
 
 class _RenameDialog extends StatefulWidget {
-  const _RenameDialog({required this.name});
+  const _RenameDialog({required this.title, required this.name});
 
+  final String title;
   final String name;
 
   @override
@@ -414,7 +522,7 @@ class _RenameDialogState extends State<_RenameDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Đổi tên'),
+    title: Text(widget.title),
     content: TextField(
       controller: _name,
       autofocus: true,

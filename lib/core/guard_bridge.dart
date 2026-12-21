@@ -154,6 +154,11 @@ class GuardBridge {
 
   Future<void> goHome() => _channel.invokeMethod('goHome');
 
+  /// Mở toạ độ trong ứng dụng bản đồ của máy bố mẹ. Trả về false nếu máy không có ứng dụng bản đồ.
+  Future<bool> openMap(double lat, double lng, String label) async =>
+      (await _channel.invokeMethod<bool>('openMap', {'lat': lat, 'lng': lng, 'label': label})) ??
+      false;
+
   Future<List<InstalledApp>> listApps() async => [
     for (final item in (await _channel.invokeListMethod<Map<Object?, Object?>>('listApps'))!)
       InstalledApp.fromMap(item),

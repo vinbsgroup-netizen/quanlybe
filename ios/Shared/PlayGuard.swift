@@ -194,5 +194,7 @@ struct PlayGuard {
     let protected: Bool? = active && guardSettings ? true : nil
     restrictions.application.denyAppRemoval = protected
     restrictions.dateAndTime.requireAutomaticDateAndTime = protected
+    // Bộ lọc web người lớn có sẵn của Apple, áp dụng cho Safari và các ứng dụng dùng WebKit.
+    restrictions.webContent.blockedByFilter = active ? .auto() : nil
   }
 }

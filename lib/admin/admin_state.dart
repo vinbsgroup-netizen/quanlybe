@@ -85,6 +85,16 @@ class AdminState extends ChangeNotifier {
 
   ChildAccount? find(int id) => children?.where((child) => child.id == id).firstOrNull;
 
+  /// Tìm một máy theo mã máy, trong tất cả các bé.
+  ChildDevice? findDevice(int deviceId) {
+    for (final child in children ?? const <ChildAccount>[]) {
+      for (final device in child.devices) {
+        if (device.id == deviceId) return device;
+      }
+    }
+    return null;
+  }
+
   Future<ChildAccount> addChild(String name, Level level) async {
     final reply = await _send('POST', 'children', {'name': name, 'level': level.name});
     return _replace(reply);
@@ -111,13 +121,63 @@ class AdminState extends ChangeNotifier {
     );
   }
 
-  Future<void> grantSession(int id) async => _replace(await _send('POST', 'children/$id/grant'));
+  /// Cho một máy cụ thể của bé thêm một lượt chơi.
+  Future<void> grantSession(int deviceId) async =>
+      _replace(await _send('POST', 'devices/$deviceId/grant'));
+
+  /// Đổi tên một máy, để phân biệt khi bé dùng nhiều máy.
+  Future<void> renameDevice(int deviceId, String name) async =>
+      _replace(await _send('PATCH', 'devices/$deviceId', {'name': name}));
+
+  /// Gỡ một máy khỏi hồ sơ bé. Máy đó thôi bị giám sát.
+  Future<void> removeDevice(int deviceId) async =>
+      _replace(await _send('DELETE', 'devices/$deviceId'));
 
   Future<void> removeChild(int id) async {
     await _send('DELETE', 'children/$id');
     _changes++;
     children?.removeWhere((child) => child.id == id);
     notifyListeners();
+  }
+
+  /// Ảnh màn hình mới nhất của một máy. Hỏi lại mỗi vài giây thì máy tiếp tục gửi ảnh; thôi hỏi thì
+  /// máy tự dừng sau 30 giây. [after] là lúc chụp của ảnh đang có, để máy chủ không gửi lại.
+  Future<ScreenShot?> watchScreen(int deviceId, {DateTime? after}) async {
+    final reply = await _send('POST', 'devices/$deviceId/screen', {
+      'after': ?after?.millisecondsSinceEpoch,
+    });
+    return switch (reply['screen']) {
+      final Map<String, dynamic> screen => ScreenShot.fromJson(screen),
+      _ => null,
+    };
+  }
+
+  /// Vị trí mới nhất của một máy. Hỏi lại mỗi vài giây thì máy tiếp tục gửi; thôi hỏi thì máy tự
+  /// dừng sau 30 giây.
+  Future<ChildLocation?> watchLocation(int deviceId) async {
+    final reply = await _send('POST', 'devices/$deviceId/locate');
+    return switch (reply['location']) {
+      final Map<String, dynamic> location => ChildLocation.fromJson(location),
+      _ => null,
+    };
+  }
+
+  /// Máy thôi gửi vị trí. Vị trí cũ vẫn giữ để xem lần sau.
+  Future<void> stopLocating(int deviceId) async {
+    try {
+      await _send('DELETE', 'devices/$deviceId/locate');
+    } on AdminException {
+      // Mất mạng thì máy tự dừng sau 30 giây.
+    }
+  }
+
+  /// Máy thôi gửi ảnh ngay, ảnh trên máy chủ bị xoá.
+  Future<void> stopWatching(int deviceId) async {
+    try {
+      await _send('DELETE', 'devices/$deviceId/screen');
+    } on AdminException {
+      // Mất mạng thì máy tự dừng sau 30 giây, máy chủ tự xoá ảnh sau vài phút.
+    }
   }
 
   /// Mã để nhập trên máy của bé, dùng được một lần trong 15 phút.

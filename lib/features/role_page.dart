@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/app_state.dart';
 import '../theme.dart';
+import 'privacy_link.dart';
 import 'try_page.dart';
 
 /// Màn đầu tiên: ứng dụng này đang nằm trên máy của ai.
@@ -59,6 +60,8 @@ class RolePage extends StatelessWidget {
                             .push(MaterialPageRoute<void>(builder: (_) => const TryPage())),
                     child: const Text('Làm thử câu hỏi', style: TextStyle(fontSize: 18)),
                   ),
+                  const SizedBox(height: 8),
+                  const PrivacyPolicyButton(),
                 ],
               ),
             ),

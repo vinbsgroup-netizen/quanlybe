@@ -3,6 +3,7 @@ package com.vinbs.quanlybe
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.util.Base64
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.IOException
@@ -22,6 +23,16 @@ class DeviceLink(context: Context) {
     private val worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     private var syncing = false
+    private var sendingScreen = false
+    private var sendingLocation = false
+
+    /** Bố mẹ đang mở trang xem màn hình. Chỉ giữ trong bộ nhớ, máy chủ báo lại mỗi lần đồng bộ. */
+    var watching = false
+        private set
+
+    /** Bố mẹ đang mở trang vị trí. Chỉ giữ trong bộ nhớ, máy chủ báo lại mỗi lần đồng bộ. */
+    var locating = false
+        private set
 
     var config = LinkConfig.parse(prefs.getString("config", null))
         private set
@@ -71,6 +82,45 @@ class DeviceLink(context: Context) {
         }
     }
 
+    /** Gửi ảnh màn hình. Máy chủ trả lời bố mẹ còn đang xem hay không. Đang gửi ảnh trước thì bỏ qua. */
+    fun sendScreen(jpeg: ByteArray, app: String?) {
+        val token = prefs.getString("token", null) ?: return
+        if (sendingScreen) return
+        sendingScreen = true
+        val server = prefs.getString("server", null)!!
+        val body = JSONObject().put("image", Base64.encodeToString(jpeg, Base64.NO_WRAP))
+        if (app != null) body.put("app", app.take(MAX_LABEL))
+        worker.execute {
+            val reply = send(server, "POST", "/device/screen", token, body)
+            main.post {
+                sendingScreen = false
+                if (reply?.status == 200 && prefs.getString("token", null) == token) {
+                    watching = reply.body.optBoolean("watch")
+                }
+            }
+        }
+    }
+
+    /** Gửi vị trí. Máy chủ trả lời bố mẹ còn đang xem hay không. Đang gửi điểm trước thì bỏ qua. */
+    fun sendLocation(lat: Double, lng: Double, accuracy: Float?, done: () -> Unit = {}) {
+        val token = prefs.getString("token", null) ?: return
+        if (sendingLocation) return
+        sendingLocation = true
+        val server = prefs.getString("server", null)!!
+        val body = JSONObject().put("lat", lat).put("lng", lng)
+        if (accuracy != null) body.put("accuracy", accuracy.toDouble())
+        worker.execute {
+            val reply = send(server, "POST", "/device/location", token, body)
+            main.post {
+                sendingLocation = false
+                if (reply?.status == 200 && prefs.getString("token", null) == token) {
+                    locating = reply.body.optBoolean("locate")
+                }
+                done()
+            }
+        }
+    }
+
     fun unlink() {
         val token = prefs.getString("token", null) ?: return
         val server = prefs.getString("server", null)!!
@@ -81,6 +131,8 @@ class DeviceLink(context: Context) {
     private fun save(body: JSONObject) {
         val child = body.optJSONObject("child") ?: return
         config = LinkConfig.parse(child.toString())
+        watching = child.optBoolean("watch", false)
+        locating = child.optBoolean("locate", false)
         prefs.edit()
             .putString("config", child.toString())
             .putLong("syncedAt", System.currentTimeMillis())
@@ -90,6 +142,8 @@ class DeviceLink(context: Context) {
     private fun forget() {
         prefs.edit().clear().apply()
         config = LinkConfig.parse(null)
+        watching = false
+        locating = false
     }
 
     private class Reply(val status: Int, val body: JSONObject)
@@ -123,6 +177,7 @@ class DeviceLink(context: Context) {
 
     private companion object {
         const val TIMEOUT_MS = 10_000
+        const val MAX_LABEL = 200
         const val OFFLINE = "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại nhé."
     }
 }

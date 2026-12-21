@@ -45,6 +45,7 @@ class GuardService : Service() {
     private var lastPersist = 0L
     private var lastLaunch = 0L
     private var lastSync = 0L
+    private var lastShot = 0L
     private var shownText = ""
     private var gate = Gate.NONE
 
@@ -63,7 +64,7 @@ class GuardService : Service() {
     private val loop = object : Runnable {
         override fun run() {
             val screenOn = power.isInteractive
-            if (screenOn) step() else pause()
+            if (screenOn) step() else idle()
             val delay = when {
                 !screenOn -> SCREEN_OFF_TICK_MS
                 !guard.active -> IDLE_TICK_MS
@@ -115,6 +116,7 @@ class GuardService : Service() {
     override fun onDestroy() {
         running = false
         handler.removeCallbacks(loop)
+        guard.stopLocating()
         pause()
         audio.abandonAudioFocusRequest(silenceOthers)
         unregisterReceiver(screenReceiver)
@@ -126,6 +128,21 @@ class GuardService : Service() {
         handler.removeCallbacks(loop)
         lastTick = SystemClock.elapsedRealtime()
         handler.post(loop)
+    }
+
+    /**
+     * Màn hình tắt thì không trừ giờ và không che gì cả. Vẫn đồng bộ thưa để nhận lệnh xem vị trí
+     * (định vị có thể chạy khi màn hình tắt); việc lấy vị trí do Locator tự làm, không qua vòng này.
+     */
+    private fun idle() {
+        pause()
+        val now = SystemClock.elapsedRealtime()
+        if (guard.link.linked && now - lastSync > SYNC_MS) {
+            lastSync = now
+            guard.sync()
+        }
+        // Màn hình tắt vẫn phải cập nhật thông báo, để dòng "đang xem vị trí" bật/tắt cho đúng.
+        refreshNotification()
     }
 
     /** Màn hình tắt thì không trừ giờ và không che gì cả. */
@@ -150,13 +167,18 @@ class GuardService : Service() {
             guard.sync()
         }
         refreshNotification()
+        readEvents()
+        if (now - lastShot > SHOT_MS && guard.screenWatched) {
+            lastShot = now
+            val front = tracker.resumed().firstOrNull()
+            guard.sendScreen(front?.let { guard.catalog.labelOf(it.packageName) })
+        }
         if (!guard.active) {
             enforce(emptyList(), playing = false, now)
             return
         }
 
         guard.rollDay()
-        readEvents()
 
         val screens = tracker.resumed()
         val playing = screens.firstOrNull { guard.catalog.isCounted(it.packageName) }
@@ -234,15 +256,20 @@ class GuardService : Service() {
         )
         val notification = buildNotification()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            startForeground(
-                NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
-            )
+            // Thêm loại "location" khi đã có quyền, để lấy vị trí được cả lúc màn hình tắt. Khai loại
+            // này mà chưa có quyền thì hệ thống báo lỗi, nên chỉ thêm khi đã cấp.
+            var type = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            if (guard.canLocate) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+            startForeground(NOTIFICATION_ID, notification, type)
         } else {
             startForeground(NOTIFICATION_ID, notification)
         }
     }
 
     private fun statusText(): String = when {
+        // Để bé biết, như khi một ứng dụng đang ghi màn hình.
+        guard.screenWatched -> getString(R.string.notification_watching)
+        guard.locateActive -> getString(R.string.notification_locating)
         !guard.active -> getString(R.string.notification_waiting)
         guard.budget.locked -> getString(R.string.notification_locked)
         else -> getString(
@@ -280,6 +307,8 @@ class GuardService : Service() {
         private const val IDLE_TICK_MS = 5_000L
         private const val SCREEN_OFF_TICK_MS = 2_000L
         private const val SYNC_MS = 30_000L
+        /** Bố mẹ đang xem màn hình thì cứ chừng này lại gửi một ảnh. */
+        private const val SHOT_MS = 4_000L
         private const val MAX_DELTA_MS = 3_000L
         private const val PERSIST_MS = 5_000L
         private const val RELAUNCH_MS = 3_000L

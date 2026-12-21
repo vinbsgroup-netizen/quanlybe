@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
@@ -44,7 +43,6 @@ class AccountController extends Controller
         return response()->noContent();
     }
 
-    /** Xoá tài khoản quản trị cùng mọi tài khoản con. Máy của các bé tự gỡ liên kết ở lần đồng bộ tới. */
     public function destroy(Request $request): Response
     {
         $data = $request->validate(['password' => ['required', 'string']]);
@@ -52,11 +50,7 @@ class AccountController extends Controller
         if (! Hash::check($data['password'], $user->password)) {
             throw ValidationException::withMessages(['password' => 'Mật khẩu chưa đúng.']);
         }
-        DB::transaction(function () use ($user) {
-            $user->children->each->delete();
-            $user->tokens()->delete();
-            $user->delete();
-        });
+        $user->deleteWithChildren();
 
         return response()->noContent();
     }

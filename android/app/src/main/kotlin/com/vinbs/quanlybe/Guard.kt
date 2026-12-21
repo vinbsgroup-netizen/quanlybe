@@ -39,6 +39,41 @@ class Guard private constructor(private val context: Context) {
     val settingsAllowed: Boolean
         get() = SystemClock.elapsedRealtime() < settingsAllowedUntil
 
+    /** Bố mẹ đang xem màn hình máy này, và máy chụp được màn hình. */
+    val screenWatched: Boolean get() = link.watching && ScreenReader.enabled == true
+
+    /** Chụp màn hình rồi gửi cho bố mẹ, nếu bố mẹ đang xem. [app] là tên ứng dụng bé đang mở. */
+    fun sendScreen(app: String?) {
+        if (!screenWatched) return
+        ScreenReader.capture { jpeg -> if (jpeg != null) link.sendScreen(jpeg, app) }
+    }
+
+    private val locator = Locator(context)
+
+    /** Bố mẹ đang xem vị trí máy này, và máy có quyền vị trí. */
+    val locateActive: Boolean get() = link.locating && locator.hasPermission
+
+    /** Bắt đầu hoặc dừng lấy vị trí cho khớp với việc bố mẹ có đang xem hay không. */
+    fun refreshLocating() {
+        if (locateActive && !locator.listening) {
+            locator.start { location ->
+                link.sendLocation(location.latitude, location.longitude, accuracyOf(location)) {
+                    if (!locateActive) locator.stop()
+                }
+            }
+        } else if (!locateActive && locator.listening) {
+            locator.stop()
+        }
+    }
+
+    fun stopLocating() = locator.stop()
+
+    /** Đã có quyền vị trí: để dịch vụ khai đúng loại foreground service khi khởi động. */
+    val canLocate: Boolean get() = locator.hasPermission
+
+    private fun accuracyOf(location: android.location.Location): Float? =
+        if (location.hasAccuracy()) location.accuracy else null
+
     fun rollDay() {
         if (budget.rollTo(today())) {
             usage = HashMap()
@@ -129,6 +164,7 @@ class Guard private constructor(private val context: Context) {
         if ((active && !store.appliedActive) || granted) budget.refill()
         if (granted) store.appliedGrants = config.grants
         store.appliedActive = active
+        refreshLocating()
         persist()
         syncService()
     }
@@ -182,6 +218,7 @@ class Guard private constructor(private val context: Context) {
     /** Báo cáo cho tài khoản quản trị. Chỉ gồm số liệu của ngày hôm nay. */
     private fun report(): JSONObject {
         rollDay()
+        val granted = permissions()
         return JSONObject()
             .put("locked", active && budget.locked)
             .put("remaining_ms", budget.remainingMs)
@@ -197,7 +234,13 @@ class Guard private constructor(private val context: Context) {
             )
             .put("results", GuardStore.resultsJson(results))
             .put("questions", JSONArray(questions))
-            .put("ready", store.ready && REQUIRED.all { permissions()[it] == true })
+            .put("ready", store.ready && REQUIRED.all { granted[it] == true })
+            .put("location", granted["location"] == true)
+            .apply {
+                // Máy cũ không có hai chức năng này thì bỏ trống, để bố mẹ biết là không làm được.
+                ScreenReader.enabled?.let { put("screen", it) }
+                WebFilter.active(context)?.let { put("web_filter", it) }
+            }
     }
 
     private fun topUsage(): List<Pair<String, Long>> =
@@ -209,6 +252,12 @@ class Guard private constructor(private val context: Context) {
         "notifications" to hasNotifications(),
         "battery" to ignoresBatteryLimits(),
         "admin" to isAdmin(),
+        "location" to locator.hasPermission,
+        "locationBackground" to locator.hasBackground,
+    ) + listOfNotNull(
+        // Chỉ có trên máy đủ mới: DNS riêng tư cần Android 9, chụp màn hình cần Android 11.
+        if (WebFilter.supported) "webFilter" to (WebFilter.active(context) == true) else null,
+        ScreenReader.enabled?.let { "screen" to it },
     )
 
     private fun hasUsageAccess(): Boolean {

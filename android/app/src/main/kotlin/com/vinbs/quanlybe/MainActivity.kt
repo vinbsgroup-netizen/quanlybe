@@ -5,6 +5,7 @@ import android.app.admin.DevicePolicyManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -90,6 +91,9 @@ class MainActivity : FlutterActivity() {
                 moveTaskToBack(true)
                 result.success(null)
             }
+            "openMap" -> result.success(openMap(
+                call.argument("lat")!!, call.argument("lng")!!, call.argument("label")!!,
+            ))
             "goHome" -> {
                 startActivity(
                     Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
@@ -122,6 +126,18 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    /** Mở toạ độ trong ứng dụng bản đồ. Trả về false nếu máy không có ứng dụng nào mở được. */
+    private fun openMap(lat: Double, lng: Double, label: String): Boolean {
+        val point = "$lat,$lng"
+        val uri = Uri.parse("geo:$point?q=" + Uri.encode(point) + "(" + Uri.encode(label) + ")")
+        return try {
+            startActivity(Intent(Intent.ACTION_VIEW, uri))
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        }
+    }
+
     private fun openPermission(kind: String) {
         guard.allowSettings()
         val self = Uri.parse("package:$packageName")
@@ -135,6 +151,12 @@ class MainActivity : FlutterActivity() {
                 Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION),
             )
             "battery" -> open(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            "screen" -> open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            "location" -> askLocation(self)
+            // Android không có trang mở thẳng tới DNS riêng tư; nó nằm trong phần mạng.
+            "webFilter" -> open(Intent(Settings.ACTION_WIRELESS_SETTINGS))
+            // Bản tải từ máy chủ trên Android 13+ phải "Cho phép chế độ cài đặt hạn chế" ở đây trước.
+            "appDetails" -> open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, self))
             "admin" -> open(
                 Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
                     .putExtra(
@@ -167,6 +189,26 @@ class MainActivity : FlutterActivity() {
     private var askedNotifications: Boolean
         get() = getPreferences(MODE_PRIVATE).getBoolean("askedNotifications", false)
         set(v) = getPreferences(MODE_PRIVATE).edit().putBoolean("askedNotifications", v).apply()
+
+    /**
+     * Lần đầu hỏi quyền vị trí bằng hộp thoại. Có rồi (hoặc đã từ chối) thì mở trang Cài đặt, để bố
+     * mẹ chọn "Cho phép mọi lúc" — cần cho việc lấy vị trí lúc màn hình tắt.
+     */
+    private fun askLocation(self: Uri) {
+        val fine = Manifest.permission.ACCESS_FINE_LOCATION
+        val hasFine = checkSelfPermission(fine) == PackageManager.PERMISSION_GRANTED
+        val canAsk = !hasFine && (!askedLocation || shouldShowRequestPermissionRationale(fine))
+        if (canAsk) {
+            askedLocation = true
+            requestPermissions(arrayOf(fine, Manifest.permission.ACCESS_COARSE_LOCATION), 2)
+        } else {
+            open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, self))
+        }
+    }
+
+    private var askedLocation: Boolean
+        get() = getPreferences(MODE_PRIVATE).getBoolean("askedLocation", false)
+        set(v) = getPreferences(MODE_PRIVATE).edit().putBoolean("askedLocation", v).apply()
 
     /** Thử lần lượt, vì có hãng máy không hỗ trợ mở thẳng tới trang của riêng ứng dụng. */
     private fun open(vararg candidates: Intent) {

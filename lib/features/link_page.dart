@@ -80,8 +80,10 @@ class _LinkPageState extends State<LinkPage> {
                 const SizedBox(height: 20),
                 const Text(
                   'Sau khi liên kết, máy này gửi cho tài khoản quản trị: tên và thời gian các ứng '
-                  'dụng bị tính giờ, số lần hết giờ, các câu hỏi và câu trả lời của bé trong ngày. '
-                  'Khi bé đọc bài, giọng nói do bộ nhận giọng nói của Google hoặc Apple xử lý.',
+                  'dụng bị tính giờ, số lần hết giờ, các câu hỏi và câu trả lời của bé trong ngày, '
+                  'bộ lọc web có đang bật không. Nếu bố mẹ bật thêm quyền xem màn hình, máy gửi ảnh '
+                  'màn hình trong lúc bố mẹ đang xem. Khi bé đọc bài, giọng nói do bộ nhận giọng nói '
+                  'của Google hoặc Apple xử lý.',
                   style: TextStyle(fontSize: 16, color: Palette.muted),
                 ),
                 const SizedBox(height: 12),

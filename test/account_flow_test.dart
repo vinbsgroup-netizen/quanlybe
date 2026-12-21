@@ -97,11 +97,7 @@ class FakeServer {
           'required_count': 3,
           'level': body['level'],
           'kinds': ['readNumber', 'readText', 'math'],
-          'grants': 0,
-          'platform': null,
-          'linked_at': null,
-          'seen_at': null,
-          'report': null,
+          'devices': <Map<String, dynamic>>[],
         };
         return _json({'child': child}, 201);
       case 'PATCH children/7':
@@ -117,26 +113,34 @@ class FakeServer {
     final now = DateTime.now().toUtc().toIso8601String();
     child = {
       ...child!,
-      'platform': 'android',
-      'linked_at': now,
-      'seen_at': now,
-      'report': {
-        'ready': true,
-        'locked': true,
-        'remaining_ms': 0,
-        'played_ms': 15 * 60000,
-        'locks': 1,
-        'apps': [
-          {'label': 'YouTube', 'ms': 15 * 60000},
-        ],
-        // PHP viết mảng rỗng thành [], kể cả khi đó là bảng tra theo dạng bài.
-        'results': questions.isEmpty
-            ? const <Object>[]
-            : {
-                'math': [0, 1],
-              },
-        'questions': questions,
-      },
+      'devices': [
+        {
+          'id': 1,
+          'name': null,
+          'platform': 'android',
+          'grants': 0,
+          'linked_at': now,
+          'seen_at': now,
+          'location': null,
+          'report': {
+            'ready': true,
+            'locked': true,
+            'remaining_ms': 0,
+            'played_ms': 15 * 60000,
+            'locks': 1,
+            'apps': [
+              {'label': 'YouTube', 'ms': 15 * 60000},
+            ],
+            // PHP viết mảng rỗng thành [], kể cả khi đó là bảng tra theo dạng bài.
+            'results': questions.isEmpty
+                ? const <Object>[]
+                : {
+                    'math': [0, 1],
+                  },
+            'questions': questions,
+          },
+        },
+      ],
     };
   }
 
@@ -221,21 +225,21 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, 'Tên của bé'), 'Bi');
     await tester.tap(find.text('Thêm'));
     await tester.pumpAndSettle();
-    expect(find.text('Chưa liên kết máy'), findsOneWidget);
+    expect(find.textContaining('Chưa liên kết máy'), findsOneWidget);
 
-    await tester.tap(find.text('Lấy mã liên kết'));
+    await tester.tap(find.text('Thêm máy'));
     await tester.pumpAndSettle();
     expect(find.text('ABCD-2345'), findsOneWidget);
     server.deviceReports(questions: const []);
     await tester.tap(find.text('Xong'));
     await tester.pumpAndSettle();
-    expect(find.text('Chưa kích hoạt'), findsOneWidget);
+    expect(find.textContaining('Chưa kích hoạt'), findsWidgets);
     expect(find.textContaining('không cần làm bài'), findsNothing);
 
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(server.child!['active'], isTrue);
-    expect(find.text('Đang khoá, chờ bé làm bài'), findsOneWidget);
+    expect(find.text('Đang khoá, chờ bé làm bài'), findsWidgets);
     expect(find.textContaining('Chưa có câu nào'), findsOneWidget);
 
     final at = DateTime.now().millisecondsSinceEpoch;

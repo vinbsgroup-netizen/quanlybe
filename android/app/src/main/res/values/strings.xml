@@ -5,6 +5,10 @@
     <string name="notification_remaining">Còn %1$d phút chơi</string>
     <string name="notification_waiting">Chờ tài khoản quản trị kích hoạt</string>
     <string name="notification_locked">Hết giờ chơi. Làm bài để chơi tiếp</string>
+    <string name="notification_watching">Bố mẹ đang xem màn hình máy này</string>
+    <string name="notification_locating">Bố mẹ đang xem vị trí máy này</string>
+    <string name="screen_reader_label">Quản Lý Bé: cho bố mẹ xem màn hình</string>
+    <string name="screen_reader_description">Khi bật, bố mẹ xem được màn hình máy này từ máy của bố mẹ. Ứng dụng chỉ chụp màn hình lúc bố mẹ đang mở trang “Xem màn hình”, gửi ảnh qua máy chủ của Quản Lý Bé và xoá sau vài phút. Trong lúc đó, thông báo của ứng dụng ghi “Bố mẹ đang xem màn hình máy này”. Ứng dụng không dùng quyền này để đọc nội dung, điều khiển máy hay việc gì khác.</string>
     <string name="warn_one_minute">Còn 1 phút nữa là hết giờ chơi nhé!</string>
     <string name="overlay_quiz_title">Hết giờ chơi rồi!</string>
     <string name="overlay_quiz_body">Làm bài tập xong là được chơi tiếp.</string>
@@ -14,6 +18,4 @@
     <string name="overlay_settings_action">Nhập mã PIN</string>
     <string name="admin_explanation">Bật để bé không tự gỡ được ứng dụng. Ứng dụng không dùng quyền này vào việc gì khác. Muốn gỡ, bố mẹ tắt quyền này trước.</string>
     <string name="admin_disable_warning">Tắt quyền này thì bé có thể gỡ ứng dụng và chơi không giới hạn.</string>
-    <string name="update_download_failed">Chưa tải được bản mới. Kiểm tra mạng rồi thử lại nhé.</string>
-    <string name="update_install_failed">Chưa cài được bản mới. Kiểm tra bộ nhớ trống rồi thử lại nhé.</string>
 </resources>

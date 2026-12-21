@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/app_state.dart';
 import '../exercises/exercise.dart';
 import '../features/report_widgets.dart';
+import '../features/privacy_link.dart';
 import '../features/update_notice.dart';
 import '../theme.dart';
 import 'admin_state.dart';
@@ -65,6 +66,10 @@ class ChildrenPage extends StatelessWidget {
                   PopupMenuItem(
                     value: () => _deleteAccount(context, admin),
                     child: const Text('Xoá tài khoản'),
+                  ),
+                  const PopupMenuItem(
+                    value: openPrivacyPolicy,
+                    child: Text('Chính sách quyền riêng tư'),
                   ),
                 ],
               ),

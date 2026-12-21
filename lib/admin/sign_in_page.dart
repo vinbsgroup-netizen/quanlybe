@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_state.dart';
+import '../features/privacy_link.dart';
 import '../theme.dart';
 import 'admin_state.dart';
 
@@ -138,6 +139,7 @@ class _SignInPageState extends State<SignInPage> {
                       style: const TextStyle(fontSize: 16),
                     ),
                   ),
+                  const PrivacyPolicyButton(),
                   TextButton(
                     onPressed: _busy ? null : () => AppScope.read(context).setRole(null),
                     child: const Text(

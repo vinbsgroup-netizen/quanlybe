@@ -14,8 +14,14 @@
     <!-- Nghe bé đọc số, đọc chữ. Bộ nhận giọng nói của hệ thống có thể cần mạng. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Tự cài bản mới tải từ máy chủ. Phải bỏ khi đưa lên Google Play. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Xem DNS riêng tư có đang là bộ lọc chặn web người lớn không. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Cho bố mẹ xem bé đang ở đâu, chỉ khi bố mẹ mở trang Vị trí. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Lấy vị trí cả khi màn hình tắt (dịch vụ chạy nền). -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
 
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
@@ -52,10 +58,24 @@
         <service
             android:name=".GuardService"
             android:exported="false"
-            android:foregroundServiceType="specialUse">
+            android:foregroundServiceType="specialUse|location">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Parental control: measures time spent in games and videos on a child's device and shows a learning exercise when the limit set by the parent is reached." />
+        </service>
+
+        <!-- Chụp màn hình khi bố mẹ đang xem từ máy của mình. Không đọc nội dung, không điều khiển máy. -->
+        <service
+            android:name=".ScreenReader"
+            android:exported="false"
+            android:label="@string/screen_reader_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/screen_reader" />
         </service>
 
         <receiver
@@ -66,10 +86,6 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
-
-        <receiver
-            android:name=".UpdateReceiver"
-            android:exported="false" />
 
         <receiver
             android:name=".AdminReceiver"

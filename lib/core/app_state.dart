@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart' show appFlavor;
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -104,10 +105,11 @@ class AppState extends ChangeNotifier {
   DateTime? _updateCheckedAt;
   static const _updateCheckEvery = Duration(hours: 1);
 
-  /// Hỏi máy chủ xem có bản mới không. iPhone không cài được tệp tải về nên không hỏi.
+  /// Hỏi máy chủ xem có bản mới không. iPhone không cài được tệp tải về, còn bản Google Play do Play
+  /// cập nhật, nên cả hai không hỏi.
   Future<void> checkUpdate() async {
     final checkedAt = _updateCheckedAt;
-    if (onIOS) return;
+    if (onIOS || appFlavor == 'play') return;
     if (checkedAt != null && DateTime.now().difference(checkedAt) < _updateCheckEvery) return;
     try {
       final response = await _client

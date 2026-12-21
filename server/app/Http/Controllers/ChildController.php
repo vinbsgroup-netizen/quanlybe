@@ -7,12 +7,14 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 
-/** Các việc tài khoản quản trị làm với tài khoản con của mình. */
+/** Các việc tài khoản quản trị làm với hồ sơ bé của mình. */
 class ChildController extends Controller
 {
     public function index(Request $request): array
     {
-        return ['children' => $request->user()->children()->orderBy('id')->get()->map->overview()];
+        $children = $request->user()->children()->with('devices')->orderBy('id')->get();
+
+        return ['children' => $children->map->overview()];
     }
 
     public function store(Request $request): array
@@ -56,14 +58,6 @@ class ChildController extends Controller
         return ['code' => $child->newLinkCode(), 'expires_at' => $child->link_code_expires_at];
     }
 
-    public function grant(Request $request, int $id): array
-    {
-        $child = $this->find($request, $id);
-        $child->increment('grants');
-
-        return $this->reply($child);
-    }
-
     private function find(Request $request, int $id): Child
     {
         return $request->user()->children()->findOrFail($id);
@@ -71,6 +65,6 @@ class ChildController extends Controller
 
     private function reply(Child $child): array
     {
-        return ['child' => $child->overview()];
+        return ['child' => $child->load('devices')->overview()];
     }
 }

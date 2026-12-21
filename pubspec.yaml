@@ -36,6 +36,7 @@ dependencies:
   shared_preferences: ^2.5.6
   crypto: ^3.0.8
   http: ^1.7.0
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
@@ -54,6 +55,8 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
   uses-material-design: true
+  # Bản Android tải từ máy chủ. Bản Google Play build bằng --flavor play.
+  default-flavor: direct
 
   # Andika được thiết kế cho người tập đọc: chữ a, g một nét như trong sách tiểu học.
   fonts:

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_download_failed">Chưa tải được bản mới. Kiểm tra mạng rồi thử lại nhé.</string>
+    <string name="update_install_failed">Chưa cài được bản mới. Kiểm tra bộ nhớ trống rồi thử lại nhé.</string>
+</resources>
