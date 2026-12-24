@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title') · Quản Lý Bé</title>
+    <title>@yield('title') · VinBS Kids</title>
     <style>
         :root { color-scheme: light; --brand: #0f4d3b; --leaf: #1e8a63; --ink: #14231d; --muted: #5e6e68; --line: #e0e7e3; }
         * { box-sizing: border-box; }
@@ -33,7 +33,7 @@
     </style>
 </head>
 <body>
-<header><div class="wrap"><a href="{{ route('privacy') }}">Quản Lý Bé</a></div></header>
+<header><div class="wrap"><a href="{{ route('privacy') }}">VinBS Kids</a></div></header>
 <main class="wrap">
     @yield('content')
 </main>

@@ -1,4 +1,4 @@
-# Máy chủ Quản Lý Bé
+# Máy chủ VinBS Kids
 
 Laravel 13, Sanctum. Giữ tài khoản quản trị, tài khoản con, cài đặt và báo cáo mới nhất của từng bé.
 Mọi đường dẫn nằm trong `routes/api.php`.
@@ -53,10 +53,12 @@ Bố mẹ bấm "Quên mật khẩu?" trong ứng dụng hoặc mở `/quen-mat-
 `/dat-lai-mat-khau/...` để đặt mật khẩu mới. Thư đi qua Resend, dùng chung tài khoản và tên miền đã xác minh
 với dự án ntracnghiem.
 
-Trên hosting, mở `~/quanlybe.vi-sos.com/.env` bằng cPanel > File Manager và **sửa** các dòng `MAIL_` có sẵn
-như dưới đây. Đừng thêm dòng mới trùng tên: Laravel dùng dòng đứng trước và bỏ qua dòng sau.
+Trên hosting, mở `~/quanlybe.vi-sos.com/.env` bằng cPanel > File Manager và **sửa** dòng `APP_NAME` (tên người
+gửi và tên ở đầu thư) cùng các dòng `MAIL_` có sẵn như dưới đây. Đừng thêm dòng mới trùng tên: Laravel dùng dòng
+đứng trước và bỏ qua dòng sau.
 
 ```
+APP_NAME="VinBS Kids"
 MAIL_MAILER=smtp
 MAIL_SCHEME=null
 MAIL_HOST=smtp.resend.com

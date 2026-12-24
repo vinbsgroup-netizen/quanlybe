@@ -98,7 +98,7 @@ class PasswordResetController extends Controller
         $minutes = config('auth.passwords.users.expire');
         $from = config('mail.from.address');
 
-        return "Nếu email này có tài khoản Quản Lý Bé, thư đặt lại mật khẩu vừa được gửi tới, từ địa chỉ $from. "
+        return "Nếu email này có tài khoản VinBS Kids, thư đặt lại mật khẩu vừa được gửi tới, từ địa chỉ $from. "
             ."Đường dẫn trong thư dùng được $minutes phút. Chưa thấy thư thì xem mục Thư rác.";
     }
 

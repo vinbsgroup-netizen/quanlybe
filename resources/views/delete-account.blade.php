@@ -3,8 +3,8 @@
 @section('title', 'Xoá tài khoản')
 
 @section('content')
-<h1>Xoá tài khoản Quản Lý Bé</h1>
-<p class="meta">Delete your Quản Lý Bé account. English below.</p>
+<h1>Xoá tài khoản VinBS Kids</h1>
+<p class="meta">Delete your VinBS Kids account. English below.</p>
 
 @if (session('deleted'))
     <p class="note ok">Đã xoá tài khoản cùng mọi dữ liệu của các bé. Máy của bé sẽ tự gỡ liên kết ở lần đồng bộ tới.</p>
@@ -20,7 +20,7 @@
     ghi đè theo chu kỳ sao lưu.</p>
 
 <h2>Cách 1: trong ứng dụng</h2>
-<p>Trên máy của bố mẹ, mở Quản Lý Bé, chọn mục <strong>Cài đặt</strong> ở thanh dưới cùng, bấm <strong>Xoá tài
+<p>Trên máy của bố mẹ, mở VinBS Kids, chọn mục <strong>Cài đặt</strong> ở thanh dưới cùng, bấm <strong>Xoá tài
     khoản</strong> rồi nhập mật khẩu.</p>
 
 <h2>Cách 2: ngay trên trang này</h2>
@@ -39,7 +39,7 @@
 <h2>Cách 3: quên mật khẩu</h2>
 <p>Đặt mật khẩu mới ở trang <a href="{{ route('password.request') }}">Quên mật khẩu</a>, rồi xoá theo cách 1 hoặc 2.</p>
 <p>Không còn dùng được email đó thì gửi email từ chính địa chỉ đã đăng ký tới <a href="mailto:vinbsgroup@gmail.com?subject=Xo%C3%A1%20t%C3%A0i%20kho%E1%BA%A3n%20Qu%E1%BA%A3n%20L%C3%BD%20B%C3%A9">vinbsgroup@gmail.com</a>
-    với tiêu đề "Xoá tài khoản Quản Lý Bé". Chúng tôi xoá trong vòng 7 ngày và trả lời khi xong.</p>
+    với tiêu đề "Xoá tài khoản VinBS Kids". Chúng tôi xoá trong vòng 7 ngày và trả lời khi xong.</p>
 
 <p>Muốn xoá dữ liệu lưu trên điện thoại (mã PIN, cài đặt), hãy gỡ ứng dụng.</p>
 
@@ -56,6 +56,6 @@
     <li><strong>Forgot your password:</strong> set a new one on the <a href="{{ route('password.request') }}">Forgot
         password</a> page, then delete as above. If you can no longer use that email, write to
         <a href="mailto:vinbsgroup@gmail.com">vinbsgroup@gmail.com</a> from the registered address with the subject
-        "Delete Quản Lý Bé account". We delete it within 7 days.</li>
+        "Delete VinBS Kids account". We delete it within 7 days.</li>
 </ul>
 @endsection
