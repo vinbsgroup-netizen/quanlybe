@@ -4,7 +4,7 @@
 
 @section('content')
 <h1>Chính sách quyền riêng tư của Quản Lý Bé</h1>
-<p class="meta">Có hiệu lực từ ngày 21/12/2026. <a href="#english">English version below.</a></p>
+<p class="meta">Có hiệu lực từ ngày 24/12/2026. <a href="#english">English version below.</a></p>
 
 <p>Quản Lý Bé là ứng dụng của VinBS giúp bố mẹ giới hạn thời gian bé chơi game và xem video. Hết giờ, bé
     làm vài bài tập nhỏ (đọc số, đọc chữ, làm phép tính) để được chơi tiếp. Trang này nói rõ ứng dụng thu thập
@@ -26,7 +26,8 @@
 <h2>Dữ liệu được gửi lên máy chủ</h2>
 <h3>Tài khoản của bố mẹ</h3>
 <ul>
-    <li>Email và mật khẩu. Mật khẩu chỉ lưu dạng băm, không ai đọc được. Chúng tôi không gửi email quảng cáo.</li>
+    <li>Email và mật khẩu. Mật khẩu chỉ lưu dạng băm, không ai đọc được. Email chỉ dùng để đăng nhập và để gửi
+        thư đặt lại mật khẩu khi bố mẹ yêu cầu. Chúng tôi không gửi email quảng cáo.</li>
 </ul>
 <h3>Tài khoản con, do bố mẹ tạo</h3>
 <ul>
@@ -100,6 +101,8 @@
 <ul>
     <li>nhà cung cấp hosting nơi đặt máy chủ quanlybe.vi-sos.com, chỉ để lưu trữ;</li>
     <li>CleanBrowsing, nếu bố mẹ chọn dùng bộ lọc web như ở trên;</li>
+    <li>dịch vụ gửi thư Resend, chỉ để chuyển thư đặt lại mật khẩu khi bố mẹ bấm "Quên mật khẩu": dịch vụ này
+        nhận email người nhận và nội dung thư;</li>
     <li>bộ nhận giọng nói của điện thoại (của Google trên Android, của Apple trên iPhone) khi bé làm bài đọc.
         Dịch vụ này có thể gửi giọng nói lên máy chủ của Google hoặc Apple để nhận dạng, theo chính sách quyền
         riêng tư của họ;</li>
@@ -136,7 +139,7 @@
 
 <hr>
 <h1 id="english">Quản Lý Bé Privacy Policy</h1>
-<p class="meta">Effective 21 December 2026.</p>
+<p class="meta">Effective 24 December 2026.</p>
 
 <p>Quản Lý Bé is an app by VinBS that helps parents limit the time a child spends on games and
     videos. When time is up, the child completes a few short exercises (reading numbers, reading words, simple
@@ -159,7 +162,8 @@
 
 <h2>Data sent to our server</h2>
 <ul>
-    <li><strong>Parent account:</strong> email and password (stored only as a hash). We send no marketing email.</li>
+    <li><strong>Parent account:</strong> email and password (stored only as a hash). The email is used only to
+        sign in and, when the parent asks, to send a password-reset link. We send no marketing email.</li>
     <li><strong>Child profile, created by the parent:</strong> the child's name as entered by the parent (a
         nickname is fine), settings (minutes per session, number of exercises, level, exercise types), whether the
         child's device is Android or iPhone, when it was linked and when it last synced.</li>
@@ -218,7 +222,8 @@
 <p>Data is used only to run the app: signing in, sending settings from the parent's phone to the child's device,
     and showing reports to the parent. We do not use it for advertising or profiling, and we do not sell or rent
     it. We share data only with our hosting provider (storage of quanlybe.vi-sos.com), with CleanBrowsing if the
-    parent chooses its web filter as above, with the phone's speech
+    parent chooses its web filter as above, with our email delivery provider Resend only to deliver
+    password-reset emails the parent asks for, with the phone's speech
     recognition service (Google on Android, Apple on iPhone), which may process speech on its servers under its
     own privacy policy, and with authorities when required by law.</p>
 

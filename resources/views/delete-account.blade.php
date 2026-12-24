@@ -20,8 +20,8 @@
     ghi đè theo chu kỳ sao lưu.</p>
 
 <h2>Cách 1: trong ứng dụng</h2>
-<p>Trên máy của bố mẹ, mở Quản Lý Bé, bấm nút ⋮ ở góc trên bên phải màn hình "Các bé", chọn <strong>Xoá tài khoản</strong> rồi nhập mật
-    khẩu.</p>
+<p>Trên máy của bố mẹ, mở Quản Lý Bé, chọn mục <strong>Cài đặt</strong> ở thanh dưới cùng, bấm <strong>Xoá tài
+    khoản</strong> rồi nhập mật khẩu.</p>
 
 <h2>Cách 2: ngay trên trang này</h2>
 @if ($errors->any())
@@ -37,7 +37,8 @@
 </form>
 
 <h2>Cách 3: quên mật khẩu</h2>
-<p>Gửi email từ chính địa chỉ đã đăng ký tới <a href="mailto:vinbsgroup@gmail.com?subject=Xo%C3%A1%20t%C3%A0i%20kho%E1%BA%A3n%20Qu%E1%BA%A3n%20L%C3%BD%20B%C3%A9">vinbsgroup@gmail.com</a>
+<p>Đặt mật khẩu mới ở trang <a href="{{ route('password.request') }}">Quên mật khẩu</a>, rồi xoá theo cách 1 hoặc 2.</p>
+<p>Không còn dùng được email đó thì gửi email từ chính địa chỉ đã đăng ký tới <a href="mailto:vinbsgroup@gmail.com?subject=Xo%C3%A1%20t%C3%A0i%20kho%E1%BA%A3n%20Qu%E1%BA%A3n%20L%C3%BD%20B%C3%A9">vinbsgroup@gmail.com</a>
     với tiêu đề "Xoá tài khoản Quản Lý Bé". Chúng tôi xoá trong vòng 7 ngày và trả lời khi xong.</p>
 
 <p>Muốn xoá dữ liệu lưu trên điện thoại (mã PIN, cài đặt), hãy gỡ ứng dụng.</p>
@@ -49,10 +50,12 @@
     sign-in sessions. Linked child devices stop being supervised at their next sync. No data is kept after
     deletion, except in periodic server backups, if any, until they are overwritten.</p>
 <ul>
-    <li><strong>In the app:</strong> on the parent's phone, tap ⋮ at the top right of the "Các bé" (Children) screen, choose "Xoá tài khoản"
+    <li><strong>In the app:</strong> on the parent's phone, open the "Cài đặt" (Settings) tab at the bottom, tap "Xoá tài khoản"
         (Delete account), then enter your password.</li>
     <li><strong>On this page:</strong> enter your email and password in the form above and press "Xoá tài khoản".</li>
-    <li><strong>Forgot your password:</strong> email <a href="mailto:vinbsgroup@gmail.com">vinbsgroup@gmail.com</a>
-        from the registered address with the subject "Delete Quản Lý Bé account". We delete it within 7 days.</li>
+    <li><strong>Forgot your password:</strong> set a new one on the <a href="{{ route('password.request') }}">Forgot
+        password</a> page, then delete as above. If you can no longer use that email, write to
+        <a href="mailto:vinbsgroup@gmail.com">vinbsgroup@gmail.com</a> from the registered address with the subject
+        "Delete Quản Lý Bé account". We delete it within 7 days.</li>
 </ul>
 @endsection
