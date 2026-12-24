@@ -114,10 +114,28 @@ class _ScreenPageState extends State<ScreenPage> {
           child: InteractiveViewer(
             maxScale: 4,
             child: Center(
-              child: Image.memory(
-                image,
-                gaplessPlayback: true,
-                semanticLabel: 'Màn hình máy của bé lúc $time',
+              // Viền và bóng để ảnh nền trắng không lẫn vào trang của bố mẹ.
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: Palette.ink, width: 6),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x33000000), blurRadius: 16, offset: Offset(0, 6)),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.memory(
+                      image,
+                      gaplessPlayback: true,
+                      semanticLabel: 'Màn hình máy của bé lúc $time',
+                    ),
+                  ),
+                ),
               ),
             ),
           ),

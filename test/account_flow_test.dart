@@ -234,7 +234,7 @@ void main() {
     await tester.tap(find.text('Xong'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Chưa kích hoạt'), findsWidgets);
-    expect(find.textContaining('không cần làm bài'), findsNothing);
+    expect(find.textContaining('Cho chơi ngay'), findsNothing);
 
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();

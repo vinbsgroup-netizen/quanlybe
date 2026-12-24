@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ChildController;
 use App\Http\Controllers\DeviceAdminController;
 use App\Http\Controllers\DeviceController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ReleaseController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +15,7 @@ Route::middleware('throttle:10,1')->group(function () {
     Route::post('register', [AccountController::class, 'register']);
     Route::post('login', [AccountController::class, 'login']);
     Route::post('device/link', [DeviceController::class, 'link']);
+    Route::post('forgot-password', [PasswordResetController::class, 'api']);
 });
 
 // Tài khoản quản trị, dùng trên máy của bố mẹ.

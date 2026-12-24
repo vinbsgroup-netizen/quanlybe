@@ -8,11 +8,12 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 ICON = ROOT / "store/play-icon-512.png"
-BOLD = ROOT / "assets/fonts/Andika-Bold.ttf"
+BOLD = ROOT / "assets/fonts/BeVietnamPro-Bold.ttf"
 OUT = ROOT / "store/play/feature-graphic-1024x500.png"
 
 W, H = 1024, 500
-FOREST, DEEP, LEAF, SUN, WHITE = (20, 82, 63), (12, 58, 44), (46, 139, 104), (255, 201, 60), (255, 255, 255)
+# Cùng bảng màu với lib/theme.dart.
+FOREST, DEEP, LEAF, SUN, WHITE = (15, 77, 59), (9, 52, 40), (30, 138, 99), (255, 194, 61), (255, 255, 255)
 
 
 def main() -> None:
@@ -39,12 +40,12 @@ def main() -> None:
 
     draw = ImageDraw.Draw(canvas)
     left = 420
-    draw.text((left, 150), "Quản Lý Bé", font=ImageFont.truetype(str(BOLD), 84), fill=WHITE, anchor="lm")
-    text = ImageFont.truetype(str(BOLD), 36)
+    draw.text((left, 150), "Quản Lý Bé", font=ImageFont.truetype(str(BOLD), 76), fill=WHITE, anchor="lm")
+    text = ImageFont.truetype(str(BOLD), 33)
     draw.text((left, 238), "Hết giờ chơi game, xem video,", font=text, fill=SUN, anchor="lm")
     draw.text((left, 286), "bé làm bài để chơi tiếp", font=text, fill=SUN, anchor="lm")
 
-    chip = ImageFont.truetype(str(BOLD), 26)
+    chip = ImageFont.truetype(str(BOLD), 23)
     cx = left
     for label in ["Đọc số", "Đọc chữ", "Phép tính"]:
         width = draw.textlength(label, font=chip) + 40

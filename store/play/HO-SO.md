@@ -6,7 +6,7 @@
 
 | Thứ cần | Ở đâu |
 |---|---|
-| Tệp ứng dụng (AAB) | `build/app/outputs/bundle/playRelease/app-play-release.aab`, bản 1.1.0, mã bản 2 |
+| Tệp ứng dụng (AAB) | `build/app/outputs/bundle/playRelease/app-play-release.aab`, bản 1.3.0, mã bản 4 |
 | Icon 512×512 | [store/play-icon-512.png](../play-icon-512.png) |
 | Ảnh bìa 1024×500 | [feature-graphic-1024x500.png](feature-graphic-1024x500.png) |
 | 8 ảnh màn hình 1080×1920 | [screenshots/](screenshots/), đã xếp đúng thứ tự |
@@ -15,8 +15,11 @@
 | Tài khoản thử cho người duyệt | `C:\Users\Administrator\quanlybe-keys\tai-khoan-thu-google-play.txt` (không đưa lên git) |
 | Khoá tải lên | `C:\Users\Administrator\quanlybe-keys\` (sao lưu trước khi làm gì khác) |
 
-Hai trang web trên chỉ chạy sau khi chạy `deploy.sh` trên hosting. Mở thử cả hai trên điện thoại trước khi
-điền Play Console.
+Mọi tệp cần tải lên (AAB, icon, ảnh bìa, 8 ảnh màn hình) đã gom sẵn trong thư mục
+`C:\Users\Administrator\Desktop\QuanLyBe-CHPlay-1.3.0`, kèm một bản sao hồ sơ này.
+
+Hai trang web trên đã chạy trên máy chủ thật (kiểm tra ngày 21/12/2026). Mở thử lại trên điện thoại trước
+khi điền Play Console.
 
 Build lại AAB khi đổi mã: tăng số sau dấu `+` của `version` trong `pubspec.yaml`, rồi chạy
 
@@ -25,7 +28,7 @@ flutter build appbundle --release --flavor play --dart-define=SERVER_URL=https:/
 ```
 
 Vẽ lại ảnh khi đổi giao diện: `flutter test store/screenshots/render_test.dart`, rồi
-`python store/screenshots/compose.py`.
+`python store/screenshots/compose.py`. Ảnh bìa: `python store/screenshots/feature_graphic.py`.
 
 ## 1. Tạo tài khoản nhà phát triển
 
@@ -83,7 +86,7 @@ BỐ MẸ THEO DÕI TỪ XA
 • Đổi số phút, số bài, trình độ, dạng bài. Máy của bé nhận thay đổi trong khoảng 30 giây.
 • Cho bé chơi thêm một lượt không cần làm bài khi cần.
 • Xem màn hình máy Android của bé ngay lúc đó để biết bé đang xem gì. Máy của bé hiện thông báo trong lúc bố mẹ xem.
-• Xem bé đang ở đâu trên bản đồ. Máy của bé hiện thông báo trong lúc bố mẹ xem vị trí.
+• Xem máy Android của bé đang ở đâu, mở ngay trong ứng dụng bản đồ. Máy của bé hiện thông báo trong lúc bố mẹ xem vị trí.
 • Quản lý nhiều bé trong một tài khoản, và mỗi bé dùng được nhiều máy (điện thoại, máy tính bảng).
 
 AN TOÀN CHO BÉ
@@ -95,13 +98,13 @@ AN TOÀN CHO BÉ
 
 QUYỀN RIÊNG TƯ
 • Không quảng cáo, không bán dữ liệu, không dùng công cụ theo dõi của bên thứ ba.
-• Máy chủ chỉ giữ báo cáo mới nhất trong ngày của mỗi bé, không lưu lịch sử.
+• Máy chủ chỉ giữ báo cáo mới nhất trong ngày của mỗi máy, không lưu lịch sử.
 • Ứng dụng không ghi âm. Giọng đọc của bé do bộ nhận giọng nói của điện thoại xử lý.
 • Ảnh màn hình và vị trí chỉ được gửi khi bố mẹ đang xem, và máy của bé luôn hiện thông báo lúc đó.
 • Xoá tài khoản và toàn bộ dữ liệu bất cứ lúc nào, ngay trong ứng dụng.
 
 LƯU Ý
-Đây là ứng dụng giám sát dành cho bố mẹ. Máy của bé luôn hiện thông báo cho biết máy đang được giám sát. Để tính giờ và khoá màn hình, ứng dụng cần các quyền Truy cập dữ liệu sử dụng, Hiển thị trên ứng dụng khác và Quản trị thiết bị trên máy của bé. Muốn xem màn hình từ xa thì bật thêm Hỗ trợ tiếp cận; ứng dụng chỉ dùng quyền này để chụp màn hình lúc bố mẹ đang xem. Ứng dụng không dùng các quyền này vào việc gì khác.
+Đây là ứng dụng giám sát dành cho bố mẹ. Máy của bé luôn hiện thông báo cho biết máy đang được giám sát. Để tính giờ và khoá màn hình, ứng dụng cần các quyền Truy cập dữ liệu sử dụng, Hiển thị trên ứng dụng khác và Quản trị thiết bị trên máy của bé. Muốn xem màn hình từ xa thì bật thêm Hỗ trợ tiếp cận; ứng dụng chỉ dùng quyền này để chụp màn hình lúc bố mẹ đang xem. Muốn xem vị trí thì cấp thêm quyền Vị trí (chọn "Cho phép mọi lúc"); vị trí chỉ được lấy lúc bố mẹ đang xem. Ứng dụng không dùng các quyền này vào việc gì khác.
 Máy Xiaomi, Oppo, Vivo, Realme cần bật thêm "Tự khởi chạy" để ứng dụng chạy nền ổn định.
 
 Chính sách quyền riêng tư: https://quanlybe.vi-sos.com/chinh-sach-quyen-rieng-tu
@@ -130,7 +133,8 @@ https://quanlybe.vi-sos.com/chinh-sach-quyen-rieng-tu
 ### Quyền truy cập ứng dụng (App access)
 
 Chọn "Tất cả hoặc một số chức năng bị hạn chế", thêm một bộ hướng dẫn. Tên: `Parent account`. Email và
-mật khẩu lấy trong tệp tài khoản thử ở mục 0. Phần hướng dẫn viết tiếng Anh cho người duyệt:
+mật khẩu lấy trong tệp tài khoản thử ở mục 0. Phần hướng dẫn viết tiếng Anh cho người duyệt (khoảng 3.000 ký
+tự; nếu ô không nhận hết thì bỏ hai phần VIEWING..., vì các khai báo Hỗ trợ tiếp cận và vị trí đã tả lại):
 
 ```
 The app needs a parent account. The account above already has one child profile, "Bé Na".
@@ -138,18 +142,25 @@ The app needs a parent account. The account above already has one child profile,
 PARENT'S PHONE
 1. Open the app, tap "Đây là máy của bố mẹ" (This is the parent's phone).
 2. Tap "Tôi đã có tài khoản" (I already have an account), enter the email and password, tap "Đăng nhập" (Sign in).
-3. The "Các bé" (Children) list shows "Bé Na". Tap it to see settings and reports.
-4. Tap "Lấy mã liên kết" (Get link code). The 8-character code works once, for 15 minutes.
+3. The "Các bé" (Children) tab at the bottom shows "Bé Na". Tap it to see the settings and the child's devices.
+4. Under "Thiết bị của bé" (Child's devices), tap "Thêm máy" (Add device). The 8-character link code works once, for 15 minutes.
 
 CHILD'S PHONE (a second device)
 5. Open the app, tap "Đây là máy của bé" (This is the child's phone), enter the code, create a 4-digit parent PIN.
-6. Grant the permissions the app lists: usage access, display over other apps, notifications. "Chống gỡ ứng dụng" (device admin, prevents uninstall) is optional.
+6. Grant the permissions the app lists: usage access, display over other apps, notifications. The others are optional: "Không giới hạn pin" (no battery restriction), "Chống gỡ ứng dụng" (device admin, prevents uninstall), "Chặn web người lớn" (adult web filter), "Cho bố mẹ xem màn hình" (view screen) and "Vị trí" (location).
 7. On the parent's phone, turn on "Giám sát giờ chơi" (Supervise play time) for Bé Na.
 8. On the child's phone, use any game or video app. After 15 minutes a lock screen appears. Tap "Bắt đầu làm bài" (Start exercises) and answer 3 exercises to unlock another 15 minutes.
 
 VIEWING THE CHILD'S SCREEN (Android 11+, optional)
 9. On the child's phone, open "Dành cho bố mẹ" (For parents) with the PIN > "Quyền của ứng dụng" (App permissions) > "Cho bố mẹ xem màn hình" (Let parents view the screen) > "Bật" (Turn on). Read the disclosure, tap "Đồng ý" (Agree), then turn on "Quản Lý Bé: cho bố mẹ xem màn hình" in Accessibility settings.
-10. On the parent's phone, open Bé Na and tap "Xem màn hình của bé" (View child's screen). The first screenshot arrives within about 30 seconds, then one every few seconds. The child's notification shows "Bố mẹ đang xem màn hình máy này" (A parent is viewing this screen). Leaving the page stops the capture.
+10. On the parent's phone, open Bé Na and, under the child's device, tap "Xem màn hình" (View screen). The first screenshot arrives within about 30 seconds, then one every few seconds. The child's notification shows "Bố mẹ đang xem màn hình máy này" (A parent is viewing this screen). Leaving the page stops the capture.
+
+VIEWING THE CHILD'S LOCATION (optional)
+11. On the child's phone, open "Dành cho bố mẹ" (For parents) with the PIN > "Quyền của ứng dụng" (App permissions) > "Vị trí" (Location) > "Cho phép" (Allow). Read the disclosure, tap "Đồng ý" (Agree), then choose "Allow all the time" in the Android permission screen.
+12. On the parent's phone, open Bé Na and, under the child's device, tap "Xem đang ở đâu" (Where is it now). The coordinates appear within about 30 seconds; "Mở trong bản đồ" (Open in maps) opens them in a maps app. The child's notification shows "Bố mẹ đang xem vị trí máy này" (A parent is viewing this location). Leaving the page stops location updates.
+
+ACCOUNT DELETION
+The "Cài đặt" (Settings) tab at the bottom of the parent's screen has "Xoá tài khoản" (Delete account). It is also available on the web: https://quanlybe.vi-sos.com/xoa-tai-khoan
 
 WITHOUT A SECOND DEVICE
 Tap "Làm thử câu hỏi" (Try questions) on the first screen to try the exercises. No account needed.
@@ -166,16 +177,23 @@ Không, ứng dụng không có quảng cáo.
 - Email: vinbsgroup@gmail.com. Loại ứng dụng: **Tiện ích, năng suất, giao tiếp hoặc loại khác**.
 - Trả lời **Không** cho mọi câu về bạo lực, tình dục, ngôn ngữ, chất kích thích, cờ bạc, nội dung kinh dị.
 - Người dùng tương tác hoặc trao đổi nội dung với nhau: **Không**. Bố mẹ chỉ xem dữ liệu của bé nhà mình.
-- Chia sẻ vị trí: **Không**. Mua hàng số: **Không**. Truy cập internet không giới hạn: **Không**.
-- Kết quả dự kiến: mọi lứa tuổi (3+).
+- Chia sẻ vị trí hiện tại của người dùng với người dùng khác: **Có**. Bố mẹ xem được vị trí máy của bé, chỉ lúc
+  bố mẹ đang mở trang Vị trí. Trả lời Không ở đây là khai sai, vì người duyệt sẽ thấy quyền vị trí.
+- Mua hàng số: **Không**. Truy cập internet không giới hạn: **Không**.
+- Kết quả dự kiến: mọi lứa tuổi (3+), có thể kèm dòng "Chia sẻ vị trí".
 
 ### Đối tượng mục tiêu (Target audience)
 
 - Nhóm tuổi: **5 tuổi trở xuống, 6–8, 9–12, 18 trở lên**. Bé từ Mầm non đến Lớp 3 dùng máy để làm bài, bố mẹ
   dùng máy của mình để quản lý.
 - Chọn nhóm tuổi trẻ em thì ứng dụng phải theo Chính sách Gia đình của Google. Ứng dụng đã đáp ứng: không quảng
-  cáo, không SDK bên thứ ba thu thập dữ liệu, không lấy vị trí, có chính sách quyền riêng tư, bố mẹ tạo và
-  quản lý tài khoản của bé.
+  cáo, không SDK bên thứ ba thu thập dữ liệu, không gửi mã nhận dạng máy (AAID, IMEI, số sê-ri, MAC, SSID), có
+  chính sách quyền riêng tư, bố mẹ tạo và quản lý tài khoản của bé.
+- **Phải giữ nhóm 18 trở lên.** Chính sách Gia đình cấm xin quyền vị trí ở ứng dụng *chỉ* dành cho trẻ em.
+  Quản Lý Bé dành cho cả bố mẹ và bé nên không thuộc trường hợp đó, và vị trí chỉ gửi cho bố mẹ, lúc bố mẹ đang
+  xem. Nếu chỉ chọn các nhóm tuổi trẻ em thì ứng dụng sẽ bị từ chối vì quyền vị trí.
+- Nếu Google vẫn từ chối vì quyền vị trí, Hỗ trợ tiếp cận hoặc nhóm tuổi, chép nguyên văn thư từ chối để sửa
+  theo đúng lý do, đừng tự đổi nhóm tuổi.
 - Không đăng ký chương trình "Được giáo viên chấp thuận" (Teacher Approved).
 
 ### Ứng dụng tin tức, chính phủ, tài chính, sức khoẻ
@@ -213,12 +231,13 @@ Hai loại **Ảnh** và **Vị trí** chọn **không bắt buộc** (người 
 bật quyền xem màn hình và quyền vị trí trên máy của bé. Ảnh lưu trên máy chủ tới khi bố mẹ đóng trang, tối đa
 5 phút; vị trí chỉ giữ điểm mới nhất, không lưu lịch sử. Không tích "xử lý tạm thời".
 
-Không tích: vị trí, tài chính, sức khoẻ, tin nhắn, video, tệp, lịch, danh bạ, lịch sử duyệt web, mã nhận dạng
-thiết bị, thông tin hiệu suất, **âm thanh**. Bộ lọc web là DNS riêng tư do bố mẹ đặt trong Cài đặt của máy: máy
+Không tích: vị trí gần đúng, tài chính, sức khoẻ, tin nhắn, video, tệp, lịch, danh bạ, lịch sử duyệt web, mã
+nhận dạng thiết bị, thông tin hiệu suất, **âm thanh**. Bộ lọc web là DNS riêng tư do bố mẹ đặt trong Cài đặt của máy: máy
 hỏi thẳng CleanBrowsing, ứng dụng không nhận các trang bé mở, chỉ biết bộ lọc có đang bật không. Ứng dụng không ghi âm và không gửi âm thanh lên máy
 chủ của mình; giọng nói do bộ nhận giọng nói của hệ thống xử lý, đã nói rõ trong chính sách quyền riêng tư.
 
-Nhà cung cấp hosting chỉ lưu trữ hộ nên không tính là "chia sẻ" theo định nghĩa của Google.
+Nhà cung cấp hosting (lưu trữ) và Resend (chuyển thư quên mật khẩu tới email của bố mẹ) chỉ xử lý hộ nên không
+tính là "chia sẻ" theo định nghĩa của Google.
 
 ### Quyền dịch vụ chạy trên nền trước (Foreground service)
 
@@ -278,14 +297,14 @@ Video: quay theo kịch bản thứ hai ở mục 7.
 
 - **Ứng dụng giám sát (stalkerware):** ứng dụng đã khai báo `isMonitoringTool`. Đáp ứng yêu cầu: không ẩn icon,
   luôn có thông báo khi giám sát, mô tả nói rõ là ứng dụng để bố mẹ giám sát con.
-- **Xoá tài khoản:** đường dẫn https://quanlybe.vi-sos.com/xoa-tai-khoan, và trong ứng dụng: nút ⋮ ở màn
-  "Các bé" > Xoá tài khoản.
+- **Xoá tài khoản:** đường dẫn https://quanlybe.vi-sos.com/xoa-tai-khoan, và trong ứng dụng: mục "Cài đặt" ở
+  thanh dưới màn chính của bố mẹ > Xoá tài khoản.
 
 ## 5. Thử nghiệm kín (Closed testing)
 
 1. Thử nghiệm > Thử nghiệm kín > Tạo bản phát hành. Lần đầu, chọn để Google quản lý và bảo vệ khoá ký
    ứng dụng (mặc định).
-2. Tải AAB lên. Tên bản phát hành: `1.1.0 (2)`. Ghi chú phát hành:
+2. Tải AAB lên. Tên bản phát hành: `1.3.0 (4)`. Ghi chú phát hành:
 
 ```
 <vi-VN>
@@ -293,6 +312,9 @@ Bản đầu tiên trên Google Play:
 • Hết giờ chơi game, xem video thì màn hình khoá, bé làm bài để chơi tiếp.
 • Ba dạng bài đọc số, đọc chữ, phép tính, từ Mầm non đến Lớp 3.
 • Bố mẹ xem giờ chơi và từng câu bé trả lời từ máy của mình.
+• Xem màn hình và vị trí máy Android của bé. Mỗi bé dùng được nhiều máy.
+• Chặn web người lớn bằng bộ lọc miễn phí CleanBrowsing.
+• Quên mật khẩu thì nhận thư để đặt mật khẩu mới.
 </vi-VN>
 ```
 
@@ -334,7 +356,7 @@ Cần hai máy, khoảng 60 giây. Quay màn hình máy của bé rồi máy c�
 1. Máy của bé: "Dành cho bố mẹ" > nhập PIN > "Quyền của ứng dụng" > "Vị trí" > "Cho phép".
 2. Dừng vài giây ở hộp thoại công bố để đọc được, bấm "Đồng ý".
 3. Ở hộp thoại quyền của Android, chọn "Cho phép mọi lúc" (hoặc vào Cài đặt chọn mục này).
-4. Máy của bố mẹ: mở bé, bấm "Xem bé đang ở đâu", chờ vị trí và bản đồ hiện ra.
+4. Máy của bố mẹ: mở bé, bấm "Xem đang ở đâu" dưới tên máy, chờ toạ độ hiện ra, bấm "Mở trong bản đồ".
 5. Máy của bé: kéo thanh thông báo xuống, thấy "Bố mẹ đang xem vị trí máy này".
 6. Máy của bố mẹ: quay lại. Máy của bé: thông báo trở lại như cũ.
 
@@ -345,12 +367,12 @@ Cần hai máy, khoảng 60–90 giây. Quay màn hình máy của bé, rồi qu
 1. Máy của bé: "Dành cho bố mẹ" > nhập PIN > "Quyền của ứng dụng" > "Cho bố mẹ xem màn hình" > "Bật".
 2. Dừng lại vài giây ở hộp thoại giải thích để đọc được, bấm "Đồng ý".
 3. Trong Hỗ trợ tiếp cận, bật "Quản Lý Bé: cho bố mẹ xem màn hình", xác nhận.
-4. Máy của bố mẹ: mở bé, bấm "Xem màn hình của bé", chờ ảnh hiện lên.
+4. Máy của bố mẹ: mở bé, bấm "Xem màn hình" dưới tên máy, chờ ảnh hiện lên.
 5. Máy của bé: kéo thanh thông báo xuống, thấy "Bố mẹ đang xem màn hình máy này".
 6. Máy của bố mẹ: quay lại. Máy của bé: thông báo trở lại như cũ.
 
 ## 8. Mỗi lần cập nhật
 
-1. Tăng `version` trong `pubspec.yaml`, ví dụ `1.2.0+3`.
+1. Tăng `version` trong `pubspec.yaml`, ví dụ từ `1.3.0+4` lên `1.3.1+5`.
 2. Build AAB theo lệnh ở mục 0, tải lên Thử nghiệm hoặc Bản phát hành chính thức, viết ghi chú phát hành.
 3. Đổi giao diện thì vẽ lại ảnh và cập nhật trang thông tin.

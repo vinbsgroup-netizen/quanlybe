@@ -31,8 +31,20 @@ class ExerciseView extends StatelessWidget {
   final ExerciseOutcome? outcome;
   final OutcomeCallback onOutcome;
 
+  /// Bài tập dùng chữ cho người tập đọc; nút bấm vẫn dùng chữ giao diện như phần còn lại.
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Theme(
+      data: theme.copyWith(textTheme: theme.textTheme.apply(fontFamily: readingFont)),
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(fontFamily: readingFont),
+        child: Builder(builder: _content),
+      ),
+    );
+  }
+
+  Widget _content(BuildContext context) {
     final exercise = this.exercise;
     final done = outcome != null;
     return Column(

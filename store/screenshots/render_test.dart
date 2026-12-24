@@ -28,8 +28,8 @@ const _ratio = 2.625;
 
 const _minute = 60000;
 
-/// Báo cáo mẫu mà máy của bé gửi lên, đúng khuôn của `server/app/Http/Controllers/DeviceController.php`.
-Map<String, dynamic> _child(int id, String name, String level, Map<String, dynamic>? report) => {
+/// Hồ sơ mẫu của bé, đúng khuôn `GET children` của `server/app/Http/Controllers/ChildController.php`.
+Map<String, dynamic> _child(int id, String name, String level, List<Map<String, dynamic>> devices) => {
   'id': id,
   'name': name,
   'active': true,
@@ -37,18 +37,27 @@ Map<String, dynamic> _child(int id, String name, String level, Map<String, dynam
   'required_count': 3,
   'level': level,
   'kinds': ['readNumber', 'readText', 'math'],
-  'grants': 0,
+  'devices': devices,
+};
+
+/// Một máy của bé kèm báo cáo trong ngày nó gửi lên.
+Map<String, dynamic> _device(int id, String? name, Map<String, dynamic> report) => {
+  'id': id,
+  'name': name,
   'platform': 'android',
+  'grants': 0,
   'linked_at': DateTime.now().subtract(const Duration(days: 3)).toUtc().toIso8601String(),
   'seen_at': DateTime.now().subtract(const Duration(minutes: 1)).toUtc().toIso8601String(),
-  'report': report,
+  'location': null,
+  'report': {'screen': true, 'web_filter': true, 'location': true, ...report},
 };
 
 int _at(int minutesAgo) =>
     DateTime.now().subtract(Duration(minutes: minutesAgo)).millisecondsSinceEpoch;
 
 final _children = [
-  _child(1, 'Bống', 'grade1', {
+  _child(1, 'Bống', 'grade1', [
+    _device(1, 'Điện thoại', {
     'ready': true,
     'locked': false,
     'remaining_ms': 9 * _minute,
@@ -73,8 +82,22 @@ final _children = [
       {'at': _at(10), 'kind': 'readNumber', 'text': '62', 'solution': 'sáu mươi hai', 'given': 'sáu mươi hai', 'correct': true},
       {'at': _at(9), 'kind': 'math', 'text': '14 − 6 = ?', 'solution': '14 − 6 = 8', 'given': '8', 'correct': true},
     ],
-  }),
-  _child(2, 'Na', 'preschool', {
+    }),
+    _device(2, 'Máy tính bảng', {
+      'ready': true,
+      'locked': false,
+      'remaining_ms': 15 * _minute,
+      'played_ms': 6 * _minute,
+      'locks': 0,
+      'apps': [
+        {'label': 'Tô màu', 'ms': 6 * _minute},
+      ],
+      'results': <String, Object>{},
+      'questions': <Object>[],
+    }),
+  ]),
+  _child(2, 'Na', 'preschool', [
+    _device(3, null, {
     'ready': true,
     'locked': true,
     'remaining_ms': 0,
@@ -90,14 +113,28 @@ final _children = [
       {'at': _at(1), 'kind': 'readNumber', 'text': '7', 'solution': 'bảy', 'given': 'bảy', 'correct': true},
       {'at': _at(0), 'kind': 'readText', 'text': '🐱 con mèo', 'solution': 'con mèo', 'given': null, 'correct': null},
     ],
-  }),
+    }),
+  ]),
 ];
+
+/// Ảnh màn hình mẫu máy của bé gửi lên khi bố mẹ xem: lấy luôn ảnh bài đọc vẽ ở test 3.
+String? _childScreen() {
+  final file = File('$_outDir/4-read.png');
+  return file.existsSync() ? base64Encode(file.readAsBytesSync()) : null;
+}
 
 final _server = MockClient((request) async {
   final path = request.url.path.replaceFirst('/api/', '');
   final body = switch ('${request.method} $path') {
     'GET children' => {'children': _children},
     'GET release' => {'android': null},
+    'POST devices/1/screen' => {
+      'screen': {
+        'taken_at': DateTime.now().subtract(const Duration(seconds: 2)).millisecondsSinceEpoch,
+        'app': 'Quản Lý Bé',
+        'image': _childScreen(),
+      },
+    },
     _ => {'message': 'Không có'},
   };
   return http.Response.bytes(utf8.encode(jsonEncode(body)), 200);
@@ -131,6 +168,12 @@ Future<void> _loadFonts() async {
   await (FontLoader(readingFont)
         ..addFont(rootBundle.load('assets/fonts/Andika-Regular.ttf'))
         ..addFont(rootBundle.load('assets/fonts/Andika-Bold.ttf')))
+      .load();
+  await (FontLoader(uiFont)
+        ..addFont(rootBundle.load('assets/fonts/BeVietnamPro-Regular.ttf'))
+        ..addFont(rootBundle.load('assets/fonts/BeVietnamPro-Medium.ttf'))
+        ..addFont(rootBundle.load('assets/fonts/BeVietnamPro-SemiBold.ttf'))
+        ..addFont(rootBundle.load('assets/fonts/BeVietnamPro-Bold.ttf')))
       .load();
   await (FontLoader('MaterialIcons')..addFont(file('$material/materialicons-regular.otf'))).load();
   await (FontLoader('Roboto')
@@ -169,7 +212,7 @@ void main() {
     messenger.setMockMethodCallHandler(const MethodChannel('quanlybe/guard'), (call) async {
       return switch (call.method) {
         'getStatus' => status,
-        'buildNumber' => 2,
+        'buildNumber' => 4,
         'listApps' => const <Object>[],
         _ => null,
       };
@@ -199,6 +242,13 @@ void main() {
 
   Future<void> save(WidgetTester tester, String name) async {
     await tester.pumpAndSettle();
+    // Ảnh (logo, màn hình của bé) giải mã ngoài vòng giả lập thời gian của test, nên phải chờ thật.
+    await tester.runAsync(() async {
+      for (final element in find.byType(Image).evaluate()) {
+        await precacheImage((element.widget as Image).image, element);
+      }
+    });
+    await tester.pumpAndSettle();
     await tester.runAsync(() async {
       final boundary = shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       final image = await boundary.toImage(pixelRatio: _ratio);
@@ -222,6 +272,13 @@ void main() {
     status = {..._status(locked: false), 'linked': false};
     await start(tester, const RolePage());
     await save(tester, '1-role');
+  });
+
+  // Không đăng lên Play, chỉ để xem giao diện.
+  shotTest('0 đăng nhập của bố mẹ', (tester) async {
+    status = {..._status(locked: false), 'linked': false};
+    await start(tester, const AdminArea(), prefs: {'role': 'admin', 'adminEmail': 'bo.me@example.com'});
+    await save(tester, '0-sign-in');
   });
 
   shotTest('2 máy của bé còn giờ chơi', (tester) async {
@@ -266,9 +323,22 @@ void main() {
     await start(tester, const AdminArea(), prefs: {'role': 'admin', 'adminToken': 'tok', 'adminEmail': 'bo.me@example.com'});
     await save(tester, '6-children');
     await tester.tap(find.text('Bống').first);
-    await save(tester, '7-child');
-    await tester.dragUntilVisible(find.text('Dạng bài'), find.byType(ListView), const Offset(0, -400));
     await tester.pumpAndSettle();
+    // Đầu trang là cài đặt dùng chung cho mọi máy của bé.
     await save(tester, '8-settings');
+    // Kéo tới máy đầu tiên: nút xem màn hình, vị trí, giờ chơi và câu hỏi hôm nay.
+    await tester.dragUntilVisible(find.text('Điện thoại'), find.byType(ListView), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    final scroll = Scrollable.ensureVisible(tester.element(find.text('Điện thoại')), alignment: 0.02);
+    await tester.pumpAndSettle();
+    await scroll;
+    await save(tester, '7-child');
+
+    await tester.tap(find.text('Xem màn hình').first);
+    await tester.pumpAndSettle();
+    await save(tester, '9-screen');
+    // Rời trang để dừng hẹn giờ hỏi ảnh mới.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
   });
 }

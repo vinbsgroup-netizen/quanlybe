@@ -60,6 +60,12 @@ class AdminState extends ChangeNotifier {
     await _forget();
   }
 
+  /// Xin máy chủ gửi thư có đường dẫn đặt mật khẩu mới. Lời nhắn trả về giống nhau dù email có tài
+  /// khoản hay không, để không ai dò được email nào đã đăng ký.
+  Future<String> requestPasswordReset(String email) async =>
+      (await _send('POST', 'forgot-password', {'email': email}))['message'] as String? ??
+      'Nếu email này có tài khoản, thư đặt lại mật khẩu vừa được gửi tới.';
+
   /// Xoá tài khoản quản trị, mọi tài khoản con và báo cáo trên máy chủ.
   Future<void> deleteAccount(String password) async {
     await _send('DELETE', 'account', {'password': password});
@@ -237,7 +243,10 @@ class AdminState extends ChangeNotifier {
     throw AdminException(switch (response.statusCode) {
       422 => reply['message'] as String? ?? 'Thông tin chưa hợp lệ.',
       429 => 'Thử quá nhiều lần. Đợi một phút rồi thử lại nhé.',
+      // Máy chủ chưa cập nhật lên bản có chức năng này.
+      404 when path == 'forgot-password' => 'Máy chủ chưa lấy lại mật khẩu được. Thử lại sau nhé.',
       404 => 'Tài khoản con này không còn nữa.',
+      503 => reply['message'] as String? ?? 'Máy chủ đang bận. Thử lại sau nhé.',
       _ => 'Máy chủ đang gặp lỗi. Thử lại sau nhé.',
     });
   }

@@ -79,7 +79,7 @@ class ParentPage extends StatelessWidget {
                     ),
                   );
                 },
-                child: Text('Cho chơi ${status.sessionMinutes} phút, không cần làm bài'),
+                child: Text('Cho chơi ngay ${status.sessionMinutes} phút'),
               ),
             ),
           const SectionHeader('Hôm nay'),

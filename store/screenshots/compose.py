@@ -9,26 +9,27 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "store/screenshots/raw"
 OUT = ROOT / "store/play/screenshots"
-FONT = ROOT / "assets/fonts/Andika-Bold.ttf"
+FONT = ROOT / "assets/fonts/BeVietnamPro-Bold.ttf"
 
 W, H = 1080, 1920
-FOREST, LEAF, SUN, WHITE = (20, 82, 63), (46, 139, 104), (255, 201, 60), (255, 255, 255)
+# Cùng bảng màu với lib/theme.dart.
+FOREST, LEAF, SUN, WHITE = (15, 77, 59), (30, 138, 99), (255, 194, 61), (255, 255, 255)
 
 # Thứ tự trên Google Play: ba ảnh đầu là thứ người xem thấy trước.
 SHOTS = [
     ("3-locked", "Hết giờ chơi,", "màn hình tự khoá"),
     ("4-read", "Bé đọc to,", "ứng dụng nghe và chấm"),
     ("5-done", "Làm đúng 3 bài", "là được chơi tiếp"),
-    ("7-child", "Bố mẹ xem từng câu", "bé đã trả lời"),
+    ("7-child", "Bố mẹ xem giờ chơi", "và từng câu bé trả lời"),
+    ("9-screen", "Bố mẹ xem màn hình", "máy của bé từ xa"),
     ("8-settings", "Bố mẹ chỉnh số phút,", "số bài và trình độ"),
+    ("6-children", "Quản lý nhiều bé,", "mỗi bé nhiều máy"),
     ("2-home", "Bé luôn biết", "mình còn mấy phút chơi"),
-    ("6-children", "Quản lý nhiều bé", "từ máy của bố mẹ"),
-    ("1-role", "Một ứng dụng", "cho cả bố mẹ và bé"),
 ]
 
 
 def background() -> Image.Image:
-    top, bottom = FOREST, (12, 58, 44)
+    top, bottom = FOREST, (9, 52, 40)
     image = Image.new("RGB", (W, H))
     draw = ImageDraw.Draw(image)
     for y in range(H):
@@ -58,7 +59,10 @@ def phone(screen: Image.Image, height: int) -> Image.Image:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    title = ImageFont.truetype(str(FONT), 74)
+    # Xoá bộ ảnh cũ để không lẫn ảnh đã bỏ hoặc đổi thứ tự.
+    for old in OUT.glob("*.png"):
+        old.unlink()
+    title = ImageFont.truetype(str(FONT), 68)
     for index, (name, line1, line2) in enumerate(SHOTS, start=1):
         canvas = background()
         draw = ImageDraw.Draw(canvas)

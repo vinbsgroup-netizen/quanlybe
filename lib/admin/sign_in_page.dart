@@ -55,6 +55,11 @@ class _SignInPageState extends State<SignInPage> {
     if (mounted) setState(() => _busy = false);
   }
 
+  Future<void> _forgot() => showDialog<void>(
+    context: context,
+    builder: (_) => _ForgotPasswordDialog(admin: _admin, email: _email.text.trim()),
+  );
+
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
@@ -67,17 +72,24 @@ class _SignInPageState extends State<SignInPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const Align(alignment: Alignment.centerLeft, child: AppLogo(size: 60)),
+                  const SizedBox(height: 24),
                   Text(
                     _newAccount ? 'Tạo tài khoản quản trị' : 'Đăng nhập tài khoản quản trị',
-                    style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                      fontSize: 25,
+                      fontWeight: FontWeight.w700,
+                      height: 1.25,
+                      letterSpacing: -0.5,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   const Text(
                     'Tài khoản này giám sát các tài khoản con và quyết định khi nào bật giám sát '
                     'trên máy của bé.',
-                    style: TextStyle(fontSize: 18, color: Palette.muted),
+                    style: TextStyle(fontSize: 16, height: 1.5, color: Palette.muted),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 28),
                   TextField(
                     controller: _email,
                     keyboardType: TextInputType.emailAddress,
@@ -101,9 +113,7 @@ class _SignInPageState extends State<SignInPage> {
                     decoration: InputDecoration(
                       border: const OutlineInputBorder(),
                       labelText: 'Mật khẩu',
-                      helperText: _newAccount
-                          ? 'Ít nhất 8 ký tự. Nhớ ghi lại: hiện chưa lấy lại mật khẩu được.'
-                          : null,
+                      helperText: _newAccount ? 'Ít nhất 8 ký tự.' : null,
                       helperMaxLines: 2,
                       errorText: _error,
                       errorMaxLines: 3,
@@ -126,6 +136,11 @@ class _SignInPageState extends State<SignInPage> {
                       false => 'Đăng nhập',
                     }),
                   ),
+                  if (!_newAccount)
+                    TextButton(
+                      onPressed: _busy ? null : _forgot,
+                      child: const Text('Quên mật khẩu?', style: TextStyle(fontSize: 16)),
+                    ),
                   const SizedBox(height: 8),
                   TextButton(
                     onPressed: _busy
@@ -154,5 +169,92 @@ class _SignInPageState extends State<SignInPage> {
         ),
       ),
     ),
+  );
+}
+
+/// Nhập email để máy chủ gửi thư có đường dẫn đặt mật khẩu mới. Bố mẹ đặt mật khẩu trên trang web
+/// mở từ thư, rồi quay lại đăng nhập.
+class _ForgotPasswordDialog extends StatefulWidget {
+  const _ForgotPasswordDialog({required this.admin, required this.email});
+
+  final AdminState admin;
+  final String email;
+
+  @override
+  State<_ForgotPasswordDialog> createState() => _ForgotPasswordDialogState();
+}
+
+class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
+  late final _email = TextEditingController(text: widget.email);
+  bool _busy = false;
+  String? _error;
+
+  /// Lời nhắn của máy chủ sau khi gửi thư.
+  String? _sent;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    if (_busy) return;
+    final email = _email.text.trim();
+    if (!email.contains('@')) {
+      setState(() => _error = 'Nhập địa chỉ email nhé.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final message = await widget.admin.requestPasswordReset(email);
+      if (mounted) setState(() => _sent = message);
+    } on AdminException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Quên mật khẩu'),
+    content: _sent != null
+        ? Text('$_sent\n\nBấm đường dẫn trong thư để đặt mật khẩu mới, rồi quay lại đây đăng nhập.')
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Nhập email của tài khoản quản trị. Quản Lý Bé gửi tới email đó một thư có '
+                'đường dẫn để đặt mật khẩu mới.',
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                autocorrect: false,
+                autofocus: widget.email.isEmpty,
+                decoration: InputDecoration(
+                  border: const OutlineInputBorder(),
+                  labelText: 'Email',
+                  errorText: _error,
+                  errorMaxLines: 3,
+                ),
+                onSubmitted: (_) => _send(),
+              ),
+            ],
+          ),
+    actions: _sent != null
+        ? [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Xong'))]
+        : [
+            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Để sau')),
+            TextButton(
+              onPressed: _busy ? null : _send,
+              child: Text(_busy ? 'Đang gửi…' : 'Gửi thư'),
+            ),
+          ],
   );
 }

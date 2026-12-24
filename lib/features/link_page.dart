@@ -54,7 +54,7 @@ class _LinkPageState extends State<LinkPage> {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Trên máy của bố mẹ, mở tài khoản của bé rồi bấm “Lấy mã liên kết”.',
+                  'Trên máy của bố mẹ, mở hồ sơ của bé rồi bấm “Thêm máy”.',
                   style: TextStyle(fontSize: 18),
                 ),
                 const SizedBox(height: 20),
@@ -81,8 +81,9 @@ class _LinkPageState extends State<LinkPage> {
                 const Text(
                   'Sau khi liên kết, máy này gửi cho tài khoản quản trị: tên và thời gian các ứng '
                   'dụng bị tính giờ, số lần hết giờ, các câu hỏi và câu trả lời của bé trong ngày, '
-                  'bộ lọc web có đang bật không. Nếu bố mẹ bật thêm quyền xem màn hình, máy gửi ảnh '
-                  'màn hình trong lúc bố mẹ đang xem. Khi bé đọc bài, giọng nói do bộ nhận giọng nói '
+                  'bộ lọc web có đang bật không. Nếu bố mẹ bật thêm quyền xem màn hình hoặc quyền vị '
+                  'trí, máy gửi ảnh màn hình hoặc vị trí trong lúc bố mẹ đang xem. Khi bé đọc bài, '
+                  'giọng nói do bộ nhận giọng nói '
                   'của Google hoặc Apple xử lý.',
                   style: TextStyle(fontSize: 16, color: Palette.muted),
                 ),

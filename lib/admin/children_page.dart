@@ -108,29 +108,30 @@ class _ChildrenTab extends StatelessWidget {
                 child: Center(child: CircularProgressIndicator()),
               ),
             if (children != null && children.isEmpty)
-              const Padding(
-                padding: EdgeInsets.fromLTRB(24, 60, 24, 0),
-                child: Text(
-                  'Chưa có bé nào. Bấm “Thêm bé”, rồi mở bé đó và bấm “Thêm máy” để liên kết máy '
-                  'của bé.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 18, color: Palette.muted),
-                ),
+              const EmptyState(
+                icon: Icons.child_care_rounded,
+                title: 'Chưa có bé nào',
+                message:
+                    'Bấm “Thêm bé” ở góc dưới, rồi mở bé đó và bấm “Thêm máy” để liên kết máy '
+                    'của bé.',
               ),
+            const SizedBox(height: 6),
             for (final child in children ?? const <ChildAccount>[])
-              ListTile(
-                leading: Icon(
-                  child.watching ? Icons.verified_user_rounded : Icons.shield_outlined,
-                  color: child.watching ? Palette.leaf : Palette.muted,
-                  size: 32,
+              Card(
+                child: ListTile(
+                  contentPadding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+                  leading: _ChildAvatar(name: child.name, watching: child.watching),
+                  title: Text(
+                    child.name,
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(child.statusLine),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded, color: Palette.muted),
+                  onTap: () => onOpen(child.id),
                 ),
-                title: Text(
-                  child.name,
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-                ),
-                subtitle: Text(child.statusLine, style: const TextStyle(fontSize: 16)),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => onOpen(child.id),
               ),
           ],
         ),
@@ -163,31 +164,31 @@ class _DevicesTab extends StatelessWidget {
           children: [
             if (admin.problem case final problem?) ProblemNote(problem),
             if (children != null && rows.isEmpty)
-              const Padding(
-                padding: EdgeInsets.fromLTRB(24, 60, 24, 0),
-                child: Text(
-                  'Chưa có máy nào được liên kết. Vào mục “Các bé”, mở một bé rồi bấm “Thêm máy”.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 18, color: Palette.muted),
-                ),
+              const EmptyState(
+                icon: Icons.devices_rounded,
+                title: 'Chưa có máy nào',
+                message: 'Vào mục “Các bé”, mở một bé rồi bấm “Thêm máy” để liên kết máy của bé.',
               ),
+            const SizedBox(height: 6),
             for (final row in rows)
-              ListTile(
-                leading: Icon(
-                  row.device.isIPhone ? Icons.phone_iphone_rounded : Icons.phone_android_rounded,
-                  color: row.device.online ? Palette.leaf : Palette.muted,
-                  size: 30,
+              Card(
+                child: ListTile(
+                  contentPadding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+                  leading: IconTile(
+                    row.device.isIPhone ? Icons.phone_iphone_rounded : Icons.phone_android_rounded,
+                    active: row.device.online,
+                  ),
+                  title: Text(
+                    '${row.child.name} · ${row.device.label}',
+                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(row.device.statusLine(row.child.active)),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded, color: Palette.muted),
+                  onTap: () => onOpen(row.child.id),
                 ),
-                title: Text(
-                  '${row.child.name} · ${row.device.label}',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                ),
-                subtitle: Text(
-                  row.device.statusLine(row.child.active),
-                  style: const TextStyle(fontSize: 15),
-                ),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => onOpen(row.child.id),
               ),
           ],
         ),
@@ -216,34 +217,90 @@ class _SettingsTab extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: admin,
     builder: (context, _) => ListView(
-      padding: const EdgeInsets.only(bottom: 40),
+      padding: const EdgeInsets.fromLTRB(0, 6, 0, 40),
       children: [
-        ListTile(
-          leading: const Icon(Icons.account_circle_outlined, size: 32),
-          title: const Text('Tài khoản bố mẹ', style: titleStyle),
-          subtitle: Text(admin.email, style: const TextStyle(fontSize: 16)),
+        GroupCard(
+          children: [
+            ListTile(
+              leading: const IconTile(Icons.person_rounded),
+              title: const Text('Tài khoản bố mẹ'),
+              subtitle: Text(admin.email),
+            ),
+          ],
         ),
-        const Divider(),
-        ListTile(
-          leading: const Icon(Icons.logout_rounded),
-          title: const Text('Đăng xuất', style: titleStyle),
-          onTap: () => _signOut(context),
+        const SizedBox(height: 6),
+        GroupCard(
+          children: [
+            ListTile(
+              leading: const IconTile(Icons.logout_rounded),
+              title: const Text('Đăng xuất'),
+              trailing: const Icon(Icons.chevron_right_rounded, color: Palette.muted),
+              onTap: () => _signOut(context),
+            ),
+            const Divider(indent: 76),
+            ListTile(
+              leading: const IconTile(Icons.privacy_tip_outlined),
+              title: const Text('Chính sách quyền riêng tư'),
+              trailing: const Icon(Icons.open_in_new_rounded, size: 20, color: Palette.muted),
+              onTap: openPrivacyPolicy,
+            ),
+          ],
         ),
-        ListTile(
-          leading: const Icon(Icons.privacy_tip_outlined),
-          title: const Text('Chính sách quyền riêng tư', style: titleStyle),
-          onTap: openPrivacyPolicy,
+        const SizedBox(height: 6),
+        GroupCard(
+          children: [
+            ListTile(
+              leading: const IconTile(Icons.delete_forever_outlined, color: Palette.coral),
+              title: const Text('Xoá tài khoản', style: TextStyle(color: Palette.coral)),
+              subtitle: const Text('Xoá hẳn mọi bé và mọi báo cáo'),
+              onTap: () => showDialog<void>(
+                context: context,
+                builder: (_) => _DeleteAccountDialog(admin: admin),
+              ),
+            ),
+          ],
         ),
-        const Divider(),
-        ListTile(
-          leading: const Icon(Icons.delete_forever_outlined, color: Palette.coral),
-          title: const Text('Xoá tài khoản', style: TextStyle(fontSize: 18, color: Palette.coral)),
-          subtitle: const Text('Xoá hẳn mọi bé và báo cáo trên máy chủ'),
-          onTap: () => showDialog<void>(
-            context: context,
-            builder: (_) => _DeleteAccountDialog(admin: admin),
+      ],
+    ),
+  );
+}
+
+/// Chữ cái đầu tên bé trong vòng tròn; có dấu kiểm khi máy của bé đang được giám sát.
+class _ChildAvatar extends StatelessWidget {
+  const _ChildAvatar({required this.name, required this.watching});
+
+  final String name;
+  final bool watching;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 48,
+    height: 48,
+    child: Stack(
+      clipBehavior: Clip.none,
+      children: [
+        CircleAvatar(
+          radius: 24,
+          backgroundColor: watching ? Palette.mint : const Color(0xFFECF0EE),
+          child: Text(
+            name.isEmpty ? '?' : name.characters.first.toUpperCase(),
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: watching ? Palette.forest : Palette.muted,
+            ),
           ),
         ),
+        if (watching)
+          Positioned(
+            right: -2,
+            bottom: -2,
+            child: Container(
+              padding: const EdgeInsets.all(2),
+              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+              child: const Icon(Icons.verified_rounded, size: 18, color: Palette.leaf),
+            ),
+          ),
       ],
     ),
   );

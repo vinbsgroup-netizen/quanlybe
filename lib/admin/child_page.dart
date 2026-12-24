@@ -83,14 +83,23 @@ class ChildPage extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 40),
           children: [
             if (admin.problem case final problem?) ProblemNote(problem),
-            SwitchListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-              title: const Text('Giám sát giờ chơi', style: titleStyle),
-              subtitle: Text(child.statusLine),
-              value: child.active,
-              onChanged: (value) => runAdmin(context, () => admin.update(id, active: value)),
+            const SizedBox(height: 6),
+            GroupCard(
+              children: [
+                SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+                  title: const Text(
+                    'Giám sát giờ chơi',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(child.statusLine),
+                  value: child.active,
+                  onChanged: (value) => runAdmin(context, () => admin.update(id, active: value)),
+                ),
+              ],
             ),
-            ..._settings(context, child),
+            const SectionHeader('Giờ chơi và bài tập', note: 'Áp dụng cho mọi máy của bé'),
+            GroupCard(children: _settings(context, child)),
             const SectionHeader('Thiết bị của bé'),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
@@ -114,7 +123,6 @@ class ChildPage extends StatelessWidget {
   );
 
   List<Widget> _settings(BuildContext context, ChildAccount child) => [
-    const SectionHeader('Giờ chơi và bài tập (áp dụng cho mọi máy)'),
     _Choice<int>(
       title: 'Mỗi lượt chơi',
       value: child.sessionMinutes,
@@ -206,16 +214,15 @@ class _DeviceSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ListTile(
-              leading: Icon(
+              leading: IconTile(
                 device.isIPhone ? Icons.phone_iphone_rounded : Icons.phone_android_rounded,
-                color: device.online ? Palette.leaf : Palette.muted,
-                size: 30,
+                active: device.online,
               ),
               title: Text(
                 device.label,
-                style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
-              subtitle: Text(device.statusLine(child.active), style: const TextStyle(fontSize: 15)),
+              subtitle: Text(device.statusLine(child.active)),
               trailing: PopupMenuButton<void Function()>(
                 tooltip: 'Máy này',
                 onSelected: (action) => action(),
@@ -226,26 +233,33 @@ class _DeviceSection extends StatelessWidget {
               ),
             ),
             if (device.watching(child.active))
-              _action(
-                context,
-                icon: Icons.videogame_asset_outlined,
-                label: 'Cho chơi ${child.sessionMinutes} phút, không cần làm bài',
-                onTap: () => _grant(context),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.videogame_asset_outlined),
+                  onPressed: () => _grant(context),
+                  label: Text('Cho chơi ngay ${child.sessionMinutes} phút'),
+                ),
               ),
-            if (!device.isIPhone) ...[
-              _action(
-                context,
-                icon: Icons.visibility_outlined,
-                label: 'Xem màn hình',
-                onTap: () => _open(context, ScreenPage(admin: admin, deviceId: device.id)),
+            if (!device.isIPhone)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
+                child: Row(
+                  children: [
+                    _tile(
+                      icon: Icons.visibility_outlined,
+                      label: 'Xem màn hình',
+                      onTap: () => _open(context, ScreenPage(admin: admin, deviceId: device.id)),
+                    ),
+                    const SizedBox(width: 10),
+                    _tile(
+                      icon: Icons.place_outlined,
+                      label: 'Xem đang ở đâu',
+                      onTap: () => _open(context, LocationPage(admin: admin, deviceId: device.id)),
+                    ),
+                  ],
+                ),
               ),
-              _action(
-                context,
-                icon: Icons.place_outlined,
-                label: 'Xem đang ở đâu',
-                onTap: () => _open(context, LocationPage(admin: admin, deviceId: device.id)),
-              ),
-            ],
             _webFilter(),
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 12, 20, 4),
@@ -290,14 +304,29 @@ class _DeviceSection extends StatelessWidget {
     );
   }
 
-  Widget _action(
-    BuildContext context, {
+  /// Nút vuông nửa hàng: biểu tượng trên, chữ dưới.
+  Widget _tile({
     required IconData icon,
     required String label,
     required VoidCallback onTap,
-  }) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
-    child: OutlinedButton.icon(icon: Icon(icon), onPressed: onTap, label: Text(label)),
+  }) => Expanded(
+    child: OutlinedButton(
+      onPressed: onTap,
+      style: const ButtonStyle(
+        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8, vertical: 14)),
+        textStyle: WidgetStatePropertyAll(
+          TextStyle(fontFamily: uiFont, fontSize: 15, fontWeight: FontWeight.w600),
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 26),
+          const SizedBox(height: 6),
+          Text(label, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ],
+      ),
+    ),
   );
 
   Widget _webFilter() {
@@ -415,19 +444,26 @@ class _Choice<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     title: Text(title, style: titleStyle),
-    trailing: DropdownButton<T>(
-      value: value,
-      underline: const SizedBox.shrink(),
-      style: const TextStyle(
-        fontFamily: readingFont,
-        fontSize: 18,
-        fontWeight: FontWeight.w700,
-        color: Palette.ink,
+    trailing: Container(
+      padding: const EdgeInsets.only(left: 14, right: 6),
+      decoration: BoxDecoration(color: Palette.mint, borderRadius: BorderRadius.circular(12)),
+      child: DropdownButton<T>(
+        value: value,
+        underline: const SizedBox.shrink(),
+        borderRadius: BorderRadius.circular(16),
+        dropdownColor: Colors.white,
+        icon: const Icon(Icons.expand_more_rounded, color: Palette.forest),
+        style: const TextStyle(
+          fontFamily: uiFont,
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: Palette.forest,
+        ),
+        items: [
+          for (final option in options) DropdownMenuItem(value: option, child: Text(label(option))),
+        ],
+        onChanged: (picked) => onChanged(picked as T),
       ),
-      items: [
-        for (final option in options) DropdownMenuItem(value: option, child: Text(label(option))),
-      ],
-      onChanged: (picked) => onChanged(picked as T),
     ),
   );
 }
@@ -440,14 +476,15 @@ class _Kinds extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+    padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('Dạng bài', style: titleStyle),
         const SizedBox(height: 8),
         Wrap(
-          spacing: 8,
+          spacing: 6,
+          runSpacing: 6,
           children: [
             for (final kind in ExerciseKind.values)
               FilterChip(

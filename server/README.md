@@ -47,11 +47,39 @@ cd ~/quanlybe.vi-sos.com && bash deploy.sh
 - Nếu đứng sau proxy hoặc CDN, khai báo `trustProxies` trong `bootstrap/app.php`. Giới hạn số lần đăng
   nhập tính theo địa chỉ IP, nên thiếu bước này thì mọi người dùng bị tính chung.
 
+## Gửi thư quên mật khẩu
+
+Bố mẹ bấm "Quên mật khẩu?" trong ứng dụng hoặc mở `/quen-mat-khau`, máy chủ gửi thư có đường dẫn tới
+`/dat-lai-mat-khau/...` để đặt mật khẩu mới. Thư đi qua Resend, dùng chung tài khoản và tên miền đã xác minh
+với dự án ntracnghiem.
+
+Trên hosting, mở `~/quanlybe.vi-sos.com/.env` bằng cPanel > File Manager và **sửa** các dòng `MAIL_` có sẵn
+như dưới đây. Đừng thêm dòng mới trùng tên: Laravel dùng dòng đứng trước và bỏ qua dòng sau.
+
+```
+MAIL_MAILER=smtp
+MAIL_SCHEME=null
+MAIL_HOST=smtp.resend.com
+MAIL_PORT=587
+MAIL_USERNAME=resend
+MAIL_PASSWORD=<khoá API Resend: chép giá trị MAIL_PASSWORD trong .env của ntracnghiem>
+MAIL_FROM_ADDRESS=noreply@luyenthitracnghiemphaply.com
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+Sửa xong chạy `bash deploy.sh` để cấu hình có hiệu lực, rồi thử "Quên mật khẩu?" với email của mình. Chưa sửa
+thì `MAIL_MAILER=log`: ứng dụng vẫn báo đã gửi nhưng thư chỉ ghi vào `storage/logs/laravel.log`. Gửi lỗi thì
+ứng dụng báo "Chưa gửi được thư" và lỗi ghi trong cùng tệp log.
+
+- Gói miễn phí của Resend gửi tối đa 100 thư mỗi ngày, chia chung với ntracnghiem.
+- Muốn gửi từ tên miền riêng: thêm tên miền trong Resend, thêm các bản ghi DNS Resend đưa ra trong cPanel >
+  Zone Editor, xác minh, rồi đổi `MAIL_FROM_ADDRESS`.
+
 ## Phát hành bản ứng dụng mới
 
 1. Tăng `version` trong `pubspec.yaml`, ví dụ `1.2.0+3`. Số sau dấu `+` phải lớn hơn bản trước, vì ứng dụng
    chỉ so số này.
-2. Build: `flutter build apk --release --dart-define=SERVER_URL=https://quanlybe.vi-sos.com`.
+2. Build: `flutter build apk --release --flavor direct --dart-define=SERVER_URL=https://quanlybe.vi-sos.com`.
 3. Đổi tên `build/app/outputs/flutter-apk/app-direct-release.apk` thành `quanlybe-1.2.0-3.apk`, đúng với `version`.
    Sai số này thì điện thoại báo có bản mới mãi, hoặc không báo.
 4. Tải tệp lên `~/quanlybe.vi-sos.com/public/download` bằng cPanel > File Manager. Không cần chạy `deploy.sh`.

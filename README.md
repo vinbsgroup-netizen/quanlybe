@@ -11,8 +11,9 @@ từ xa. Máy của bé chỉ bắt đầu tính giờ khi tài khoản quản t
 | | Android | iOS | Máy chủ |
 |---|---|---|---|
 | Mã nguồn | Xong | Xong | Xong |
-| Build | Được | **Chưa build lần nào**, cần máy Mac | Chạy được trên máy phát triển |
-| Đã thử | Máy ảo Android 14 | Chưa thử trên iPhone | SQLite; chưa thử MySQL, chưa đưa lên mạng |
+| Build | Được, bản 1.3.0 (4) | **Chưa build lần nào**, cần máy Mac | Đang chạy tại https://quanlybe.vi-sos.com |
+| Đã thử | Máy ảo Android 14, một điện thoại nubia | Chưa thử trên iPhone | SQLite trên hosting cPanel; chưa thử MySQL |
+| Phát hành | Google Play: hồ sơ ở [store/play/HO-SO.md](store/play/HO-SO.md), chưa nộp. Bản tự cập nhật: tải APK lên máy chủ | App Store: chưa | |
 
 ## Tài khoản
 
@@ -26,7 +27,8 @@ Bản phát hành tối thiểu 15 phút.
 
 Từ máy của mình, bố mẹ xem được từng câu hỏi bé vừa làm, đáp án, bé trả lời gì, đúng hay sai; xem giờ
 chơi trong ngày; đổi số phút, số bài, trình độ, dạng bài; cho chơi thêm một lượt không cần làm bài; xem
-màn hình máy Android của bé; xem bé đang ở đâu; xem máy của bé có đang chặn web người lớn không.
+màn hình máy Android của bé; xem bé đang ở đâu; xem máy của bé có đang chặn web người lớn không. Quên mật
+khẩu thì bấm "Quên mật khẩu?" ở màn đăng nhập để nhận thư đặt mật khẩu mới.
 
 - Máy Android của bé nhận lệnh trong khoảng 30 giây khi màn hình đang sáng. iPhone chỉ nhận khi bé mở
   Quản Lý Bé.
@@ -152,8 +154,8 @@ flutter build appbundle --release --flavor play --dart-define=SERVER_URL=https:/
 
 ## Giới hạn đã biết
 
-- **Tài khoản quản trị:** chưa có chức năng lấy lại mật khẩu, vì cần dịch vụ gửi email. Email cũng
-  chưa được xác minh.
+- **Tài khoản quản trị:** email chưa được xác minh lúc tạo tài khoản. Lấy lại mật khẩu cần máy chủ đã cấu
+  hình gửi thư (xem `server/README.md`).
 - **Android:** bé biết cách vào chế độ an toàn (Safe Mode) thì tắt được giám sát. Máy Xiaomi, Oppo,
   Vivo, Realme cần bật thêm "Tự khởi chạy" và "Mở cửa sổ khi chạy nền".
 - **iOS, tài khoản thường:** bé biết mật mã máy thì tắt được quyền, và Apple luôn cho xoá ứng dụng.
