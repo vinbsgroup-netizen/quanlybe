@@ -169,7 +169,7 @@ class _DeviceSection extends StatelessWidget {
       SnackBar(
         content: Text(
           device.isIPhone
-              ? 'Đã gửi. iPhone của bé nhận khi bé mở Quản Lý Bé.'
+              ? 'Đã gửi. iPhone của bé nhận khi bé mở VinBS Kids.'
               : 'Đã gửi. ${device.label} nhận trong khoảng 30 giây và được chơi '
                     '${child.sessionMinutes} phút.',
         ),
@@ -523,7 +523,7 @@ class _CodeDialog extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         const Text(
-          'Trên máy của bé, mở Quản Lý Bé, chọn “Đây là máy của bé” rồi nhập mã này. Mã dùng được '
+          'Trên máy của bé, mở VinBS Kids, chọn “Đây là máy của bé” rồi nhập mã này. Mã dùng được '
           'một lần, trong 15 phút. Mỗi máy cần một mã mới.',
           style: TextStyle(fontSize: 17),
         ),

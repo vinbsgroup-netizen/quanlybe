@@ -131,7 +131,7 @@ final _server = MockClient((request) async {
     'POST devices/1/screen' => {
       'screen': {
         'taken_at': DateTime.now().subtract(const Duration(seconds: 2)).millisecondsSinceEpoch,
-        'app': 'Quản Lý Bé',
+        'app': 'VinBS Kids',
         'image': _childScreen(),
       },
     },

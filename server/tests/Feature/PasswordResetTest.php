@@ -33,7 +33,7 @@ class PasswordResetTest extends TestCase
         Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user) {
             $mail = $notification->toMail($user);
 
-            return $mail->subject === 'Đặt lại mật khẩu Quản Lý Bé'
+            return $mail->subject === 'Đặt lại mật khẩu VinBS Kids'
                 && $mail->actionUrl === url("/dat-lai-mat-khau/{$notification->token}?email=me%40example.com");
         });
     }
@@ -136,7 +136,7 @@ class PasswordResetTest extends TestCase
         Notification::fake();
         $user = $this->parent();
 
-        $this->get('/quen-mat-khau')->assertOk()->assertSee('Quên mật khẩu Quản Lý Bé');
+        $this->get('/quen-mat-khau')->assertOk()->assertSee('Quên mật khẩu VinBS Kids');
         $this->followingRedirects()
             ->from('/quen-mat-khau')
             ->post('/quen-mat-khau', ['email' => 'me@example.com'])

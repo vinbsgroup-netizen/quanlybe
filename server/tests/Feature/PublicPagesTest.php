@@ -23,8 +23,8 @@ class PublicPagesTest extends TestCase
     public function test_trang_chinh_sach_quyen_rieng_tu(): void
     {
         $this->get('/chinh-sach-quyen-rieng-tu')->assertOk()
-            ->assertSee('Chính sách quyền riêng tư của Quản Lý Bé')
-            ->assertSee('Quản Lý Bé Privacy Policy')
+            ->assertSee('Chính sách quyền riêng tư của VinBS Kids')
+            ->assertSee('VinBS Kids Privacy Policy')
             ->assertSee('vinbsgroup@gmail.com')
             ->assertSee(route('delete-account'));
     }
@@ -32,7 +32,7 @@ class PublicPagesTest extends TestCase
     public function test_trang_xoa_tai_khoan_co_bieu_mau(): void
     {
         $this->get('/xoa-tai-khoan')->assertOk()
-            ->assertSee('Xoá tài khoản Quản Lý Bé')
+            ->assertSee('Xoá tài khoản VinBS Kids')
             ->assertSee('name="password"', false);
     }
 

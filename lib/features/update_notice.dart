@@ -46,7 +46,7 @@ class _UpdateNoticeState extends State<UpdateNotice> {
           ),
           const SizedBox(height: 4),
           const Text(
-            'Tải xong, máy sẽ hỏi trước khi cài. Lần đầu cần cho phép Quản Lý Bé cài ứng dụng. Tài '
+            'Tải xong, máy sẽ hỏi trước khi cài. Lần đầu cần cho phép VinBS Kids cài ứng dụng. Tài '
             'khoản và cài đặt được giữ nguyên.',
             style: TextStyle(fontSize: 16, color: Palette.muted),
           ),

@@ -27,14 +27,14 @@ class AppServiceProvider extends ServiceProvider
             $minutes = config('auth.passwords.users.expire');
 
             return (new MailMessage)
-                ->subject('Đặt lại mật khẩu Quản Lý Bé')
+                ->subject('Đặt lại mật khẩu VinBS Kids')
                 ->greeting('Chào bố mẹ,')
-                ->line("Có yêu cầu đặt lại mật khẩu cho tài khoản Quản Lý Bé của {$user->email}.")
+                ->line("Có yêu cầu đặt lại mật khẩu cho tài khoản VinBS Kids của {$user->email}.")
                 ->action('Đặt mật khẩu mới', route('password.reset', ['token' => $token, 'email' => $user->email]))
                 ->line("Đường dẫn dùng được trong $minutes phút. Đặt xong, mọi máy của bố mẹ đang đăng nhập "
                     .'tài khoản này phải đăng nhập lại; máy của bé vẫn được giám sát như cũ.')
                 ->line('Nếu không phải bạn yêu cầu, hãy bỏ qua thư này. Mật khẩu cũ vẫn dùng được.')
-                ->salutation('Quản Lý Bé · VinBS');
+                ->salutation('VinBS Kids');
         });
     }
 }

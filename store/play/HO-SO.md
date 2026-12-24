@@ -1,4 +1,4 @@
-# Hồ sơ đăng Quản Lý Bé lên Google Play
+# Hồ sơ đăng VinBS Kids lên Google Play
 
 Đi theo thứ tự các mục trong Play Console. Phần trong khung xám là để chép nguyên văn vào ô tương ứng.
 
@@ -18,8 +18,19 @@
 Mọi tệp cần tải lên (AAB, icon, ảnh bìa, 8 ảnh màn hình) đã gom sẵn trong thư mục
 `C:\Users\Administrator\Desktop\QuanLyBe-CHPlay-1.3.0`, kèm một bản sao hồ sơ này.
 
-Hai trang web trên đã chạy trên máy chủ thật (kiểm tra ngày 21/12/2026). Mở thử lại trên điện thoại trước
-khi điền Play Console.
+**Làm xong trước khi gửi duyệt.** Ngày 24/12/2026 máy chủ thật vẫn chạy bản cũ: trang chính sách còn ghi tên cũ
+"Quản Lý Bé" và chưa có trang quên mật khẩu. Người duyệt đối chiếu tên trong chính sách quyền riêng tư với tên
+ứng dụng, nên cập nhật máy chủ trước:
+
+1. Làm theo `3-Viec-tren-may-chu\DOC-TRUOC.txt` trong thư mục trên Desktop: sửa `APP_NAME` và các dòng `MAIL_`
+   trong `.env`, chạy `deploy.sh`, tải tệp APK lên `public/download`.
+2. Mở trên điện thoại và kiểm tra:
+   - https://quanlybe.vi-sos.com/chinh-sach-quyen-rieng-tu có tiêu đề "Chính sách quyền riêng tư của VinBS Kids";
+   - https://quanlybe.vi-sos.com/xoa-tai-khoan mở được;
+   - https://quanlybe.vi-sos.com/quen-mat-khau gửi được thư tới email của bạn.
+3. Đăng nhập ứng dụng bằng tài khoản thử cho người duyệt, thấy bé "Bé Na".
+
+Tên miền `quanlybe.vi-sos.com` và mã gói `com.vinbs.quanlybe` giữ tên cũ; người dùng không thấy, không cần đổi.
 
 Build lại AAB khi đổi mã: tăng số sau dấu `+` của `version` trong `pubspec.yaml`, rồi chạy
 
@@ -41,7 +52,7 @@ Vẽ lại ảnh khi đổi giao diện: `flutter test store/screenshots/render_
 
 | Ô | Điền |
 |---|---|
-| Tên ứng dụng | `Quản Lý Bé: Giờ chơi & Bài tập` |
+| Tên ứng dụng | `VinBS Kids: Giờ chơi & Bài tập` |
 | Ngôn ngữ mặc định | Tiếng Việt – vi-VN |
 | Ứng dụng hay trò chơi | Ứng dụng |
 | Miễn phí hay có phí | Miễn phí |
@@ -53,7 +64,7 @@ Tích hai ô cam kết về chính sách và luật xuất khẩu Hoa Kỳ.
 **Tên ứng dụng** (tối đa 30 ký tự):
 
 ```
-Quản Lý Bé: Giờ chơi & Bài tập
+VinBS Kids: Giờ chơi & Bài tập
 ```
 
 **Mô tả ngắn** (tối đa 80 ký tự):
@@ -65,10 +76,10 @@ Hết giờ chơi game, xem video thì bé làm bài nhỏ để chơi tiếp. B
 **Mô tả đầy đủ** (tối đa 4000 ký tự):
 
 ```
-Quản Lý Bé giúp bố mẹ giới hạn thời gian bé chơi game và xem video mà không phải giằng co. Hết giờ, màn hình tự khoá. Bé làm đúng vài bài tập nhỏ là được chơi tiếp. Vừa chơi, vừa học đọc, học tính mỗi ngày.
+VinBS Kids giúp bố mẹ giới hạn thời gian bé chơi game và xem video mà không phải giằng co. Hết giờ, màn hình tự khoá. Bé làm đúng vài bài tập nhỏ là được chơi tiếp. Vừa chơi, vừa học đọc, học tính mỗi ngày.
 
 CÁCH DÙNG
-• Cài Quản Lý Bé trên máy của bố mẹ và trên máy của bé.
+• Cài VinBS Kids trên máy của bố mẹ và trên máy của bé.
 • Trên máy của bố mẹ: tạo tài khoản, thêm bé, lấy mã liên kết.
 • Trên máy của bé: nhập mã, đặt mã PIN cho bố mẹ, cấp quyền.
 • Bố mẹ bật "Giám sát giờ chơi" là xong.
@@ -152,7 +163,7 @@ CHILD'S PHONE (a second device)
 8. On the child's phone, use any game or video app. After 15 minutes a lock screen appears. Tap "Bắt đầu làm bài" (Start exercises) and answer 3 exercises to unlock another 15 minutes.
 
 VIEWING THE CHILD'S SCREEN (Android 11+, optional)
-9. On the child's phone, open "Dành cho bố mẹ" (For parents) with the PIN > "Quyền của ứng dụng" (App permissions) > "Cho bố mẹ xem màn hình" (Let parents view the screen) > "Bật" (Turn on). Read the disclosure, tap "Đồng ý" (Agree), then turn on "Quản Lý Bé: cho bố mẹ xem màn hình" in Accessibility settings.
+9. On the child's phone, open "Dành cho bố mẹ" (For parents) with the PIN > "Quyền của ứng dụng" (App permissions) > "Cho bố mẹ xem màn hình" (Let parents view the screen) > "Bật" (Turn on). Read the disclosure, tap "Đồng ý" (Agree), then turn on "VinBS Kids: cho bố mẹ xem màn hình" in Accessibility settings.
 10. On the parent's phone, open Bé Na and, under the child's device, tap "Xem màn hình" (View screen). The first screenshot arrives within about 30 seconds, then one every few seconds. The child's notification shows "Bố mẹ đang xem màn hình máy này" (A parent is viewing this screen). Leaving the page stops the capture.
 
 VIEWING THE CHILD'S LOCATION (optional)
@@ -190,7 +201,7 @@ Không, ứng dụng không có quảng cáo.
   cáo, không SDK bên thứ ba thu thập dữ liệu, không gửi mã nhận dạng máy (AAID, IMEI, số sê-ri, MAC, SSID), có
   chính sách quyền riêng tư, bố mẹ tạo và quản lý tài khoản của bé.
 - **Phải giữ nhóm 18 trở lên.** Chính sách Gia đình cấm xin quyền vị trí ở ứng dụng *chỉ* dành cho trẻ em.
-  Quản Lý Bé dành cho cả bố mẹ và bé nên không thuộc trường hợp đó, và vị trí chỉ gửi cho bố mẹ, lúc bố mẹ đang
+  VinBS Kids dành cho cả bố mẹ và bé nên không thuộc trường hợp đó, và vị trí chỉ gửi cho bố mẹ, lúc bố mẹ đang
   xem. Nếu chỉ chọn các nhóm tuổi trẻ em thì ứng dụng sẽ bị từ chối vì quyền vị trí.
 - Nếu Google vẫn từ chối vì quyền vị trí, Hỗ trợ tiếp cận hoặc nhóm tuổi, chép nguyên văn thư từ chối để sửa
   theo đúng lý do, đừng tự đổi nhóm tuổi.
@@ -244,7 +255,7 @@ tính là "chia sẻ" theo định nghĩa của Google.
 Chọn **Special use** (sử dụng đặc biệt). Phần mô tả:
 
 ```
-Quản Lý Bé is a parental control app (declared with isMonitoringTool = child_monitoring). On the child's device, a foreground service with a persistent notification starts once the parent links the device to their account. While supervision is on, it must run continuously to:
+VinBS Kids is a parental control app (declared with isMonitoringTool = child_monitoring). On the child's device, a foreground service with a persistent notification starts once the parent links the device to their account. While supervision is on, it must run continuously to:
 1. measure how long time-limited apps (games and video) stay in the foreground, using UsageStatsManager;
 2. show a full-screen lock immediately when the time limit set by the parent is reached;
 3. receive settings changes from the parent's account about every 30 seconds.
@@ -269,7 +280,7 @@ và `ACCESS_BACKGROUND_LOCATION`. Google xét kỹ quyền vị trí nền và �
 ứng dụng. Phần khai (tiếng Anh):
 
 ```
-Quản Lý Bé is a parental control app (isMonitoringTool = child_monitoring). The parent enables location on the child's device, after an in-app disclosure that must be accepted by tapping "Đồng ý" (Agree).
+VinBS Kids is a parental control app (isMonitoringTool = child_monitoring). The parent enables location on the child's device, after an in-app disclosure that must be accepted by tapping "Đồng ý" (Agree).
 
 Core feature: the parent can see where their child is. Location is collected only while the parent has the "Location" page open on their own phone; the child's device then reports its location every few seconds and shows the persistent notice "Bố mẹ đang xem vị trí máy này" (a parent is viewing this location).
 
@@ -284,7 +295,7 @@ Play Console > Nội dung ứng dụng > Hỗ trợ tiếp cận. Ứng dụng *
 (`isAccessibilityTool` không bật). Phần mô tả:
 
 ```
-Quản Lý Bé is a parental control app (declared with isMonitoringTool = child_monitoring). Its accessibility service, "Quản Lý Bé: cho bố mẹ xem màn hình", is optional. The parent enables it on the child's device only after an in-app disclosure that explains what is captured, where it goes and how long it is kept, and that the parent must accept by tapping "Đồng ý" (Agree).
+VinBS Kids is a parental control app (declared with isMonitoringTool = child_monitoring). Its accessibility service, "VinBS Kids: cho bố mẹ xem màn hình", is optional. The parent enables it on the child's device only after an in-app disclosure that explains what is captured, where it goes and how long it is kept, and that the parent must accept by tapping "Đồng ý" (Agree).
 
 The service only calls AccessibilityService.takeScreenshot() (canTakeScreenshot = true). It receives no accessibility events, does not retrieve window content (canRetrieveWindowContent = false) and performs no actions on the device.
 
@@ -322,9 +333,9 @@ Bản đầu tiên trên Google Play:
 4. Duyệt xong, gửi người thử đường dẫn tham gia kèm lời nhắn:
 
 ```
-Chào anh/chị, nhờ anh/chị thử giúp ứng dụng Quản Lý Bé trong 14 ngày:
+Chào anh/chị, nhờ anh/chị thử giúp ứng dụng VinBS Kids trong 14 ngày:
 1. Mở đường dẫn này bằng tài khoản Gmail đã gửi cho em, bấm "Trở thành người thử nghiệm": <đường dẫn>
-2. Cài Quản Lý Bé từ Google Play theo đường dẫn ở trang đó.
+2. Cài VinBS Kids từ Google Play theo đường dẫn ở trang đó.
 3. Giữ ứng dụng trên máy đủ 14 ngày và mở vài lần. Có máy của con thì cài thêm và làm theo hướng dẫn trong ứng dụng.
 Thấy lỗi hay khó hiểu chỗ nào, anh/chị nhắn em nhé. Cảm ơn anh/chị!
 ```
@@ -343,7 +354,7 @@ họ dùng thế nào, góp ý nhận được, đã sửa gì. Sau khi được
 
 Quay màn hình máy của bé bằng chức năng quay màn hình sẵn có, khoảng 60 giây, không cần lời:
 
-1. Kéo thanh thông báo xuống: thấy thông báo thường trực "Còn … phút chơi" của Quản Lý Bé.
+1. Kéo thanh thông báo xuống: thấy thông báo thường trực "Còn … phút chơi" của VinBS Kids.
 2. Mở một game hoặc ứng dụng video, chơi vài giây.
 3. Hết giờ: màn che hiện lên trên game, thông báo đổi thành "Hết giờ chơi. Làm bài để chơi tiếp". Lượt chơi
    ngắn nhất là 15 phút, nên bắt đầu quay khi thông báo báo còn 1 phút.
@@ -366,7 +377,7 @@ Cần hai máy, khoảng 60–90 giây. Quay màn hình máy của bé, rồi qu
 
 1. Máy của bé: "Dành cho bố mẹ" > nhập PIN > "Quyền của ứng dụng" > "Cho bố mẹ xem màn hình" > "Bật".
 2. Dừng lại vài giây ở hộp thoại giải thích để đọc được, bấm "Đồng ý".
-3. Trong Hỗ trợ tiếp cận, bật "Quản Lý Bé: cho bố mẹ xem màn hình", xác nhận.
+3. Trong Hỗ trợ tiếp cận, bật "VinBS Kids: cho bố mẹ xem màn hình", xác nhận.
 4. Máy của bố mẹ: mở bé, bấm "Xem màn hình" dưới tên máy, chờ ảnh hiện lên.
 5. Máy của bé: kéo thanh thông báo xuống, thấy "Bố mẹ đang xem màn hình máy này".
 6. Máy của bố mẹ: quay lại. Máy của bé: thông báo trở lại như cũ.

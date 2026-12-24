@@ -3,10 +3,10 @@
 @section('title', 'Chính sách quyền riêng tư')
 
 @section('content')
-<h1>Chính sách quyền riêng tư của Quản Lý Bé</h1>
+<h1>Chính sách quyền riêng tư của VinBS Kids</h1>
 <p class="meta">Có hiệu lực từ ngày 24/12/2026. <a href="#english">English version below.</a></p>
 
-<p>Quản Lý Bé là ứng dụng của VinBS giúp bố mẹ giới hạn thời gian bé chơi game và xem video. Hết giờ, bé
+<p>VinBS Kids là ứng dụng của VinBS giúp bố mẹ giới hạn thời gian bé chơi game và xem video. Hết giờ, bé
     làm vài bài tập nhỏ (đọc số, đọc chữ, làm phép tính) để được chơi tiếp. Trang này nói rõ ứng dụng thu thập
     dữ liệu gì, dùng vào việc gì, và cách xoá dữ liệu.</p>
 
@@ -88,7 +88,7 @@
 <h2>Chặn web người lớn</h2>
 <p>Trên Android, bố mẹ có thể đặt DNS riêng tư của máy của bé thành bộ lọc miễn phí của CleanBrowsing. Khi đó,
     tên các trang web máy của bé mở được gửi tới CleanBrowsing để lọc, theo chính sách quyền riêng tư của
-    CleanBrowsing. Quản Lý Bé không nhận và không lưu các trang bé mở, chỉ báo cho bố mẹ bộ lọc có đang bật không.
+    CleanBrowsing. VinBS Kids không nhận và không lưu các trang bé mở, chỉ báo cho bố mẹ bộ lọc có đang bật không.
     Trên iPhone, ứng dụng bật bộ lọc web người lớn có sẵn của Apple, chạy ngay trên máy.</p>
 
 <h2>Cách dùng dữ liệu</h2>
@@ -138,10 +138,10 @@
 <p>VinBS, email <a href="mailto:vinbsgroup@gmail.com">vinbsgroup@gmail.com</a>.</p>
 
 <hr>
-<h1 id="english">Quản Lý Bé Privacy Policy</h1>
+<h1 id="english">VinBS Kids Privacy Policy</h1>
 <p class="meta">Effective 24 December 2026.</p>
 
-<p>Quản Lý Bé is an app by VinBS that helps parents limit the time a child spends on games and
+<p>VinBS Kids is an app by VinBS that helps parents limit the time a child spends on games and
     videos. When time is up, the child completes a few short exercises (reading numbers, reading words, simple
     maths) to keep playing. This policy explains what data the app collects, how it is used, and how to delete it.</p>
 
@@ -215,7 +215,7 @@
 <h2>Adult-content web filter</h2>
 <p>On Android, the parent can set the child's Private DNS to CleanBrowsing's free family filter. The names of
     websites the child's device opens are then sent to CleanBrowsing for filtering, under CleanBrowsing's privacy
-    policy. Quản Lý Bé does not receive or store the websites the child visits; it only tells the parent whether
+    policy. VinBS Kids does not receive or store the websites the child visits; it only tells the parent whether
     the filter is on. On iPhone, the app turns on Apple's built-in adult-content filter, which runs on the device.</p>
 
 <h2>How we use and share data</h2>

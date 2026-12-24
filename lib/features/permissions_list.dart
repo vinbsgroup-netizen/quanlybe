@@ -12,19 +12,19 @@ const _androidPermissions = <_Permission>[
   (
     key: 'usage',
     title: 'Xem ứng dụng đang dùng',
-    reason: 'Để biết lúc nào bé chơi game, xem video. Tìm “Quản Lý Bé” trong danh sách rồi bật.',
+    reason: 'Để biết lúc nào bé chơi game, xem video. Tìm “VinBS Kids” trong danh sách rồi bật.',
     required: true,
   ),
   (
     key: 'overlay',
     title: 'Hiển thị trên ứng dụng khác',
-    reason: 'Để che game, video khi hết giờ. Tìm “Quản Lý Bé” trong danh sách rồi bật.',
+    reason: 'Để che game, video khi hết giờ. Tìm “VinBS Kids” trong danh sách rồi bật.',
     required: true,
   ),
   (
     key: 'battery',
     title: 'Không giới hạn pin',
-    reason: 'Để máy không tự tắt giám sát. Chọn “Tất cả ứng dụng”, tìm “Quản Lý Bé”, chọn không tối ưu.',
+    reason: 'Để máy không tự tắt giám sát. Chọn “Tất cả ứng dụng”, tìm “VinBS Kids”, chọn không tối ưu.',
     required: false,
   ),
   (
@@ -45,7 +45,7 @@ const _androidPermissions = <_Permission>[
     key: 'screen',
     title: 'Cho bố mẹ xem màn hình',
     reason:
-        'Bố mẹ xem được màn hình máy này từ máy của bố mẹ. Trong Hỗ trợ tiếp cận, chọn “Quản Lý Bé: '
+        'Bố mẹ xem được màn hình máy này từ máy của bố mẹ. Trong Hỗ trợ tiếp cận, chọn “VinBS Kids: '
         'cho bố mẹ xem màn hình” rồi bật.',
     required: false,
   ),
@@ -137,8 +137,8 @@ class _PermissionsListState extends State<PermissionsList> {
           title: const Text('Cho bố mẹ xem màn hình'),
           scrollable: true,
           content: const Text(
-            'Quản Lý Bé dùng quyền Hỗ trợ tiếp cận để chụp màn hình máy này, chỉ khi bố mẹ đang mở '
-            'trang “Xem màn hình” trên máy của bố mẹ. Ảnh được gửi qua máy chủ của Quản Lý Bé tới máy '
+            'VinBS Kids dùng quyền Hỗ trợ tiếp cận để chụp màn hình máy này, chỉ khi bố mẹ đang mở '
+            'trang “Xem màn hình” trên máy của bố mẹ. Ảnh được gửi qua máy chủ của VinBS Kids tới máy '
             'của bố mẹ và bị xoá khi bố mẹ đóng trang, chậm nhất sau 5 phút.\n\n'
             'Trong lúc bố mẹ xem, thông báo trên máy này ghi “Bố mẹ đang xem màn hình máy này”. Ứng dụng '
             'không dùng quyền này để đọc nội dung, điều khiển máy hay việc gì khác.\n\n'
@@ -167,8 +167,8 @@ class _PermissionsListState extends State<PermissionsList> {
           title: const Text('Vị trí'),
           scrollable: true,
           content: const Text(
-            'Quản Lý Bé lấy vị trí máy này để bố mẹ xem bé đang ở đâu, chỉ khi bố mẹ đang mở trang '
-            '“Vị trí” trên máy của bố mẹ. Vị trí được gửi qua máy chủ của Quản Lý Bé tới máy của bố '
+            'VinBS Kids lấy vị trí máy này để bố mẹ xem bé đang ở đâu, chỉ khi bố mẹ đang mở trang '
+            '“Vị trí” trên máy của bố mẹ. Vị trí được gửi qua máy chủ của VinBS Kids tới máy của bố '
             'mẹ.\n\n'
             'Để xem được cả khi màn hình máy này đang tắt, ở bước sau chọn “Cho phép mọi lúc”. Trong '
             'lúc bố mẹ xem, thông báo trên máy này ghi “Bố mẹ đang xem vị trí máy này”.\n\n'
@@ -311,7 +311,7 @@ class _PermissionsListState extends State<PermissionsList> {
           const Padding(
             padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
             child: Text(
-              'Máy Xiaomi, Oppo, Vivo, Realme: vào Cài đặt > Ứng dụng > Quản Lý Bé, bật thêm '
+              'Máy Xiaomi, Oppo, Vivo, Realme: vào Cài đặt > Ứng dụng > VinBS Kids, bật thêm '
               '“Tự khởi chạy” và “Mở cửa sổ khi chạy nền”. Thiếu hai mục này máy có thể tự tắt '
               'giám sát.',
               style: TextStyle(fontSize: 15, color: Palette.muted),

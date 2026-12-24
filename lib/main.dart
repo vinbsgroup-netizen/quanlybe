@@ -82,7 +82,7 @@ class _QuanLyBeAppState extends State<QuanLyBeApp> {
   Widget build(BuildContext context) => AppScope(
     state: widget.state,
     child: MaterialApp(
-      title: 'Quản Lý Bé',
+      title: 'VinBS Kids',
       debugShowCheckedModeBanner: false,
       navigatorKey: _navigator,
       theme: buildTheme(),

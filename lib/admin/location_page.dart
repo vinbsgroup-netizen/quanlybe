@@ -185,12 +185,12 @@ class _Waiting extends StatelessWidget {
     final (waiting, text) = switch (device?.report?.location) {
       false => (
         false,
-        'Máy của bé chưa cấp quyền vị trí. Trên máy của bé, mở Quản Lý Bé, vào “Dành cho bố mẹ” > '
+        'Máy của bé chưa cấp quyền vị trí. Trên máy của bé, mở VinBS Kids, vào “Dành cho bố mẹ” > '
             '“Quyền của ứng dụng” > “Vị trí” rồi chọn “Cho phép mọi lúc”.',
       ),
       null => (
         false,
-        'Máy của bé cần bản Quản Lý Bé mới nhất. iPhone chưa hỗ trợ xem vị trí từ xa.',
+        'Máy của bé cần bản VinBS Kids mới nhất. iPhone chưa hỗ trợ xem vị trí từ xa.',
       ),
       true => (
         true,

@@ -4,7 +4,7 @@
 
 @section('content')
 <h1>Đặt mật khẩu mới</h1>
-<p class="meta">Chọn mật khẩu mới cho tài khoản Quản Lý Bé.</p>
+<p class="meta">Chọn mật khẩu mới cho tài khoản VinBS Kids.</p>
 
 @if ($errors->any())
     <p class="note error">{{ $errors->first() }}</p>

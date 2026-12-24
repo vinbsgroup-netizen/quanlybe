@@ -61,7 +61,7 @@ class ChildReport {
   final Map<ExerciseKind, ExerciseTally> results;
 
   /// Máy của bé đã bật quyền cho bố mẹ xem màn hình. Null nếu máy không làm được: iPhone, Android
-  /// 10 trở xuống, hoặc máy đang chạy bản Quản Lý Bé cũ.
+  /// 10 trở xuống, hoặc máy đang chạy bản VinBS Kids cũ.
   final bool? screen;
 
   /// Máy của bé đang chặn web người lớn. Null nếu máy không báo, như khi chạy bản cũ.
@@ -136,7 +136,7 @@ class ChildDevice {
   final ChildLocation? location;
   final ChildReport? report;
 
-  /// iOS không cho chạy nền, nên iPhone của bé chỉ gửi báo cáo và nhận lệnh khi mở Quản Lý Bé.
+  /// iOS không cho chạy nền, nên iPhone của bé chỉ gửi báo cáo và nhận lệnh khi mở VinBS Kids.
   bool get isIPhone => platform == 'ios';
 
   String get label => name ?? (isIPhone ? 'iPhone' : 'Máy Android');

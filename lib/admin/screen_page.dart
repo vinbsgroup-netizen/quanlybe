@@ -166,12 +166,12 @@ class _Waiting extends StatelessWidget {
     final (waiting, text) = switch (device?.report?.screen) {
       false => (
         false,
-        'Máy của bé chưa bật “Cho bố mẹ xem màn hình”. Trên máy của bé, mở Quản Lý Bé, vào “Dành '
+        'Máy của bé chưa bật “Cho bố mẹ xem màn hình”. Trên máy của bé, mở VinBS Kids, vào “Dành '
             'cho bố mẹ” > “Quyền của ứng dụng” rồi bật.',
       ),
       null => (
         false,
-        'Máy của bé cần Android 11 trở lên và bản Quản Lý Bé mới nhất. iPhone không cho xem màn '
+        'Máy của bé cần Android 11 trở lên và bản VinBS Kids mới nhất. iPhone không cho xem màn '
             'hình từ xa.',
       ),
       true => (

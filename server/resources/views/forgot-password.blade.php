@@ -3,11 +3,11 @@
 @section('title', 'Quên mật khẩu')
 
 @section('content')
-<h1>Quên mật khẩu Quản Lý Bé</h1>
-<p class="meta">Forgot your Quản Lý Bé password? English below.</p>
+<h1>Quên mật khẩu VinBS Kids</h1>
+<p class="meta">Forgot your VinBS Kids password? English below.</p>
 
 @if (session('reset'))
-    <p class="note ok">Đã đặt mật khẩu mới. Mở Quản Lý Bé trên máy của bố mẹ và đăng nhập bằng mật khẩu mới.</p>
+    <p class="note ok">Đã đặt mật khẩu mới. Mở VinBS Kids trên máy của bố mẹ và đăng nhập bằng mật khẩu mới.</p>
 @else
     @if (session('sent'))
         <p class="note ok">{{ session('sent') }}</p>

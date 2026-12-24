@@ -4,7 +4,7 @@ use App\Http\Controllers\AccountDeletionController;
 use App\Http\Controllers\PasswordResetController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => 'Máy chủ Quản Lý Bé đang chạy.');
+Route::get('/', fn () => 'Máy chủ VinBS Kids đang chạy.');
 
 // Hai trang Google Play bắt buộc. Ứng dụng và trang Play Console trỏ tới các địa chỉ này.
 Route::view('chinh-sach-quyen-rieng-tu', 'privacy')->name('privacy');

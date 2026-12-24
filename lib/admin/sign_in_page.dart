@@ -228,7 +228,7 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
-                'Nhập email của tài khoản quản trị. Quản Lý Bé gửi tới email đó một thư có '
+                'Nhập email của tài khoản quản trị. VinBS Kids gửi tới email đó một thư có '
                 'đường dẫn để đặt mật khẩu mới.',
               ),
               const SizedBox(height: 16),

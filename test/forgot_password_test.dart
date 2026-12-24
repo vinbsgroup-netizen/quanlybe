@@ -57,7 +57,7 @@ void main() {
   });
 
   testWidgets('quên mật khẩu: gửi email đang nhớ và hiện lời nhắn của máy chủ', (tester) async {
-    const message = 'Nếu email này có tài khoản Quản Lý Bé, thư đặt lại mật khẩu vừa được gửi tới.';
+    const message = 'Nếu email này có tài khoản VinBS Kids, thư đặt lại mật khẩu vừa được gửi tới.';
     final sent = await openSignIn(tester, () => json(200, {'message': message}));
 
     expect(find.text('Đăng nhập tài khoản quản trị'), findsOneWidget);

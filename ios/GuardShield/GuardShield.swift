@@ -34,7 +34,7 @@ class GuardShield: ShieldConfigurationDataSource {
       icon: UIImage(systemName: "star.fill")?.withTintColor(sun, renderingMode: .alwaysOriginal),
       title: ShieldConfiguration.Label(text: "Hết giờ chơi rồi!", color: .white),
       subtitle: ShieldConfiguration.Label(
-        text: "Mở ứng dụng Quản Lý Bé, làm bài tập xong là được chơi tiếp.", color: .white),
+        text: "Mở ứng dụng VinBS Kids, làm bài tập xong là được chơi tiếp.", color: .white),
       primaryButtonLabel: ShieldConfiguration.Label(text: "Làm bài tập", color: ink),
       primaryButtonBackgroundColor: sun,
       secondaryButtonLabel: nil

@@ -1,4 +1,4 @@
-# Quản Lý Bé
+# VinBS Kids
 
 Ứng dụng Android và iOS cài trên máy của bé. Bé chơi game hoặc xem video đủ 15 phút thì màn hình
 khoá lại. Bé đọc số, đọc chữ và làm phép tính đúng ít nhất 3 bài thì được chơi tiếp 15 phút.
@@ -31,7 +31,7 @@ màn hình máy Android của bé; xem bé đang ở đâu; xem máy của bé c
 khẩu thì bấm "Quên mật khẩu?" ở màn đăng nhập để nhận thư đặt mật khẩu mới.
 
 - Máy Android của bé nhận lệnh trong khoảng 30 giây khi màn hình đang sáng. iPhone chỉ nhận khi bé mở
-  Quản Lý Bé.
+  VinBS Kids.
 - Mất mạng thì máy của bé giữ nguyên cài đặt gần nhất và vẫn khoá như thường.
 - Một bé liên kết được nhiều máy (ví dụ điện thoại và máy tính bảng): mỗi máy bấm “Thêm máy” lấy một mã
   riêng. Mỗi máy tự tính giờ chơi riêng và có báo cáo riêng; cài đặt bài tập dùng chung cho mọi máy.
@@ -118,7 +118,7 @@ chạy iOS 17.4 trở lên.
 Những điểm cần thử trên iPhone, vì chưa ai chạy lần nào:
 
 - [ ] Nhập mã liên kết, cấp quyền Thời gian sử dụng, chọn ứng dụng, rồi kích hoạt từ máy của bố mẹ.
-- [ ] Chơi đủ 15 phút thì màn che hiện lên, kể cả khi đã tắt hẳn Quản Lý Bé.
+- [ ] Chơi đủ 15 phút thì màn che hiện lên, kể cả khi đã tắt hẳn VinBS Kids.
 - [ ] Bấm "Làm bài tập" trên màn che. Từ iOS 26.5 ứng dụng mở thẳng; bản cũ hơn thì hiện thông báo để
       chạm vào.
 - [ ] Làm xong 3 bài thì màn che biến mất, và phải chơi đủ 15 phút nữa mới khoá lại.

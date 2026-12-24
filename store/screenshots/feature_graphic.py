@@ -40,7 +40,7 @@ def main() -> None:
 
     draw = ImageDraw.Draw(canvas)
     left = 420
-    draw.text((left, 150), "Quản Lý Bé", font=ImageFont.truetype(str(BOLD), 76), fill=WHITE, anchor="lm")
+    draw.text((left, 150), "VinBS Kids", font=ImageFont.truetype(str(BOLD), 76), fill=WHITE, anchor="lm")
     text = ImageFont.truetype(str(BOLD), 33)
     draw.text((left, 238), "Hết giờ chơi game, xem video,", font=text, fill=SUN, anchor="lm")
     draw.text((left, 286), "bé làm bài để chơi tiếp", font=text, fill=SUN, anchor="lm")
