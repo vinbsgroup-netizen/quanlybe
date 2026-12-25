@@ -28,6 +28,9 @@
 <ul>
     <li>Email và mật khẩu. Mật khẩu chỉ lưu dạng băm, không ai đọc được. Email chỉ dùng để đăng nhập và để gửi
         thư đặt lại mật khẩu khi bố mẹ yêu cầu. Chúng tôi không gửi email quảng cáo.</li>
+    <li>Nếu bố mẹ chọn "Tiếp tục với Google": email và mã tài khoản Google, do Google gửi sau khi bố mẹ đồng ý.
+        Chúng tôi không nhận mật khẩu Google, không xin tên, ảnh hay dữ liệu nào khác của tài khoản Google. Tài
+        khoản tạo bằng Google không có mật khẩu cho tới khi bố mẹ đặt qua "Quên mật khẩu".</li>
 </ul>
 <h3>Tài khoản con, do bố mẹ tạo</h3>
 <ul>
@@ -101,6 +104,8 @@
 <ul>
     <li>nhà cung cấp hosting nơi đặt máy chủ quanlybe.vi-sos.com, chỉ để lưu trữ;</li>
     <li>CleanBrowsing, nếu bố mẹ chọn dùng bộ lọc web như ở trên;</li>
+    <li>Google, khi bố mẹ chọn đăng nhập bằng Google: Google biết bố mẹ đã đăng nhập vào VinBS Kids, theo chính
+        sách quyền riêng tư của Google;</li>
     <li>dịch vụ gửi thư Resend, chỉ để chuyển thư đặt lại mật khẩu khi bố mẹ bấm "Quên mật khẩu": dịch vụ này
         nhận email người nhận và nội dung thư;</li>
     <li>bộ nhận giọng nói của điện thoại (của Google trên Android, của Apple trên iPhone) khi bé làm bài đọc.
@@ -163,7 +168,10 @@
 <h2>Data sent to our server</h2>
 <ul>
     <li><strong>Parent account:</strong> email and password (stored only as a hash). The email is used only to
-        sign in and, when the parent asks, to send a password-reset link. We send no marketing email.</li>
+        sign in and, when the parent asks, to send a password-reset link. We send no marketing email. If the
+        parent chooses "Tiếp tục với Google" (Continue with Google), Google sends us the account's email and Google
+        account ID after the parent agrees; we never receive the Google password and do not request the name,
+        photo or any other Google data.</li>
     <li><strong>Child profile, created by the parent:</strong> the child's name as entered by the parent (a
         nickname is fine), settings (minutes per session, number of exercises, level, exercise types), whether the
         child's device is Android or iPhone, when it was linked and when it last synced.</li>
@@ -223,7 +231,7 @@
     and showing reports to the parent. We do not use it for advertising or profiling, and we do not sell or rent
     it. We share data only with our hosting provider (storage of quanlybe.vi-sos.com), with CleanBrowsing if the
     parent chooses its web filter as above, with our email delivery provider Resend only to deliver
-    password-reset emails the parent asks for, with the phone's speech
+    password-reset emails the parent asks for, with Google when the parent signs in with Google, with the phone's speech
     recognition service (Google on Android, Apple on iPhone), which may process speech on its servers under its
     own privacy policy, and with authorities when required by law.</p>
 

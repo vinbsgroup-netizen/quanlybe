@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../core/app_state.dart';
@@ -21,14 +22,42 @@ class _SignInPageState extends State<SignInPage> {
   bool _hidden = true;
   bool _busy = false;
 
+  /// Hiện nút Google khi máy chủ đã bật. Chỉ trên Android: Apple bắt ứng dụng có đăng nhập Google phải
+  /// có thêm “Đăng nhập bằng Apple”.
+  bool _google = false;
+
   /// Lúc đầu là lý do vừa bị đăng xuất, nếu có.
   late String? _error = _admin.problem;
+
+  @override
+  void initState() {
+    super.initState();
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      _admin.googleAvailable().then((available) {
+        if (available && mounted) setState(() => _google = true);
+      });
+    }
+  }
 
   @override
   void dispose() {
     _email.dispose();
     _password.dispose();
     super.dispose();
+  }
+
+  Future<void> _withGoogle() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await _admin.signInWithGoogle();
+    } on AdminException catch (error) {
+      _error = error.message;
+    }
+    if (mounted) setState(() => _busy = false);
   }
 
   String? _problem(String email, String password) {
@@ -141,6 +170,21 @@ class _SignInPageState extends State<SignInPage> {
                       onPressed: _busy ? null : _forgot,
                       child: const Text('Quên mật khẩu?', style: TextStyle(fontSize: 16)),
                     ),
+                  if (_google) ...[
+                    const SizedBox(height: 10),
+                    const Row(
+                      children: [
+                        Expanded(child: Divider()),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          child: Text('hoặc', style: TextStyle(color: Palette.muted)),
+                        ),
+                        Expanded(child: Divider()),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    _GoogleButton(onPressed: _busy ? null : _withGoogle),
+                  ],
                   const SizedBox(height: 8),
                   TextButton(
                     onPressed: _busy
@@ -169,6 +213,25 @@ class _SignInPageState extends State<SignInPage> {
         ),
       ),
     ),
+  );
+}
+
+/// Nút theo hướng dẫn “Sign in with Google” của Google: nền trắng, viền xám, logo G chính thức.
+class _GoogleButton extends StatelessWidget {
+  const _GoogleButton({required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+    onPressed: onPressed,
+    style: OutlinedButton.styleFrom(
+      backgroundColor: Colors.white,
+      foregroundColor: const Color(0xFF1F1F1F),
+      side: const BorderSide(color: Color(0xFF747775)),
+    ),
+    icon: Image.asset('assets/images/google-g.png', width: 22, height: 22),
+    label: const Text('Tiếp tục với Google'),
   );
 }
 

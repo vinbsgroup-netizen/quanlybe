@@ -224,7 +224,9 @@ class _SettingsTab extends StatelessWidget {
             ListTile(
               leading: const IconTile(Icons.person_rounded),
               title: const Text('Tài khoản bố mẹ'),
-              subtitle: Text(admin.email),
+              subtitle: Text(
+                admin.hasPassword ? admin.email : '${admin.email}\nĐăng nhập bằng Google',
+              ),
             ),
           ],
         ),
@@ -451,10 +453,13 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
         const SizedBox(height: 16),
         TextField(
           controller: _password,
-          obscureText: true,
+          obscureText: widget.admin.hasPassword,
+          keyboardType: widget.admin.hasPassword ? null : TextInputType.emailAddress,
           decoration: InputDecoration(
             border: const OutlineInputBorder(),
-            labelText: 'Nhập mật khẩu để xác nhận',
+            labelText: widget.admin.hasPassword
+                ? 'Nhập mật khẩu để xác nhận'
+                : 'Nhập email của tài khoản để xác nhận',
             errorText: _error,
             errorMaxLines: 3,
           ),

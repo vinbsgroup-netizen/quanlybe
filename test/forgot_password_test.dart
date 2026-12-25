@@ -16,6 +16,7 @@ Future<List<http.Request>> openSignIn(WidgetTester tester, http.Response Functio
   final server = MockClient((request) async {
     final path = request.url.path.replaceFirst('/api/', '');
     if (path == 'release') return http.Response('{"android":null}', 200);
+    if (path == 'auth-options') return http.Response('{"google":false}', 200);
     sent.add(request);
     return reply();
   });

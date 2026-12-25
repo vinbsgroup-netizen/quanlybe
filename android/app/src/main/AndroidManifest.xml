@@ -55,6 +55,19 @@
             </intent-filter>
         </activity>
 
+        <!-- Tab đăng nhập Google chuyển về ứng dụng qua com.vinbs.quanlybe://google (flutter_web_auth_2). -->
+        <activity
+            android:name="com.linusu.flutter_web_auth_2.CallbackActivity"
+            android:exported="true"
+            android:taskAffinity="">
+            <intent-filter android:label="flutter_web_auth_2">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.vinbs.quanlybe" />
+            </intent-filter>
+        </activity>
+
         <service
             android:name=".GuardService"
             android:exported="false"

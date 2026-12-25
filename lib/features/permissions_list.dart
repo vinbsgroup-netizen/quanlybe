@@ -167,11 +167,12 @@ class _PermissionsListState extends State<PermissionsList> {
           title: const Text('Vị trí'),
           scrollable: true,
           content: const Text(
-            'VinBS Kids lấy vị trí máy này để bố mẹ xem bé đang ở đâu, chỉ khi bố mẹ đang mở trang '
-            '“Vị trí” trên máy của bố mẹ. Vị trí được gửi qua máy chủ của VinBS Kids tới máy của bố '
+            'VinBS Kids thu thập vị trí máy này để bố mẹ xem bé đang ở đâu, kể cả khi ứng dụng đã '
+            'đóng hoặc không được dùng tới và màn hình đang tắt. Vị trí chỉ được lấy khi bố mẹ đang mở '
+            'trang “Vị trí” trên máy của bố mẹ, và được gửi qua máy chủ của VinBS Kids tới máy của bố '
             'mẹ.\n\n'
-            'Để xem được cả khi màn hình máy này đang tắt, ở bước sau chọn “Cho phép mọi lúc”. Trong '
-            'lúc bố mẹ xem, thông báo trên máy này ghi “Bố mẹ đang xem vị trí máy này”.\n\n'
+            'Để vậy, ở bước sau chọn “Cho phép mọi lúc”. Trong lúc bố mẹ xem, thông báo trên máy này '
+            'ghi “Bố mẹ đang xem vị trí máy này”.\n\n'
             'Bố mẹ tắt lại được bất cứ lúc nào trong Cài đặt.',
             style: TextStyle(fontSize: 17),
           ),

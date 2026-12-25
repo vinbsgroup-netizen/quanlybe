@@ -91,7 +91,7 @@ void main() {
       await tester.scrollUntilVisible(find.widgetWithText(OutlinedButton, 'Cho phép'), 200);
       await tester.tap(find.widgetWithText(OutlinedButton, 'Cho phép'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('chỉ khi bố mẹ đang mở trang'), findsOneWidget);
+      expect(find.textContaining('chỉ được lấy khi bố mẹ đang mở trang'), findsOneWidget);
 
       await tester.tap(find.text('Không đồng ý'));
       await tester.pumpAndSettle();

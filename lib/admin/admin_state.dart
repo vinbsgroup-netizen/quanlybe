@@ -1,6 +1,10 @@
 import 'dart:convert';
+import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,9 +19,20 @@ class AdminException implements Exception {
   final String message;
 }
 
+/// Mở trang đăng nhập trong tab trình duyệt, trả về đường dẫn máy chủ chuyển về ứng dụng.
+typedef WebSignIn = Future<String> Function(String url, String callbackScheme);
+
+/// Scheme máy chủ dùng để chuyển tab đăng nhập Google về ứng dụng. Khai trong AndroidManifest.xml.
+const googleCallbackScheme = 'com.vinbs.quanlybe';
+
 /// Phiên đăng nhập tài khoản quản trị và danh sách tài khoản con.
 class AdminState extends ChangeNotifier {
   AdminState(this._prefs, this._client);
+
+  /// Bài kiểm tra thay bằng hàm giả, không mở trình duyệt thật.
+  @visibleForTesting
+  static WebSignIn webSignIn = (url, scheme) =>
+      FlutterWebAuth2.authenticate(url: url, callbackUrlScheme: scheme);
 
   final SharedPreferences _prefs;
   final http.Client _client;
@@ -36,6 +51,9 @@ class AdminState extends ChangeNotifier {
   /// Vẫn giữ sau khi đăng xuất, để lần sau chỉ cần nhập mật khẩu.
   String get email => _prefs.getString('adminEmail') ?? '';
 
+  /// Tài khoản tạo bằng Google chưa có mật khẩu: xoá tài khoản thì xác nhận bằng email.
+  bool get hasPassword => _prefs.getBool('adminHasPassword') ?? true;
+
   Future<void> signIn({
     required String email,
     required String password,
@@ -45,8 +63,48 @@ class AdminState extends ChangeNotifier {
       'email': email,
       'password': password,
     });
+    await _start(reply);
+  }
+
+  /// Máy chủ đã có khoá Google chưa, để biết có hiện nút “Tiếp tục với Google” không.
+  Future<bool> googleAvailable() async {
+    try {
+      return (await _send('GET', 'auth-options'))['google'] == true;
+    } on AdminException {
+      return false;
+    }
+  }
+
+  /// Đăng nhập, hoặc tạo tài khoản, bằng Google trong tab trình duyệt. Trả về false khi bố mẹ đóng tab.
+  ///
+  /// Máy chủ trả về mã dùng một lần; chỉ ứng dụng giữ [verifier] nên ứng dụng khác bắt được đường dẫn
+  /// cũng không đổi được mã lấy phiên đăng nhập.
+  Future<bool> signInWithGoogle() async {
+    final random = Random.secure();
+    final verifier = base64UrlEncode([for (var i = 0; i < 32; i++) random.nextInt(256)])
+        .replaceAll('=', '');
+    final challenge = base64UrlEncode(sha256.convert(ascii.encode(verifier)).bytes)
+        .replaceAll('=', '');
+    final String result;
+    try {
+      result = await webSignIn('$serverUrl/auth/google?challenge=$challenge', googleCallbackScheme);
+    } on PlatformException catch (error) {
+      if (error.code == 'CANCELED') return false;
+      debugPrint('Không mở được trang Google: $error');
+      throw const AdminException('Không mở được trang đăng nhập Google. Thử lại nhé.');
+    }
+    final reply = Uri.parse(result).queryParameters;
+    if (reply['error'] case final error?) throw AdminException(error);
+    final code = reply['code'];
+    if (code == null) throw const AdminException('Đăng nhập bằng Google chưa xong. Thử lại nhé.');
+    await _start(await _send('POST', 'google-login', {'code': code, 'verifier': verifier}));
+    return true;
+  }
+
+  Future<void> _start(Map<String, dynamic> reply) async {
     await _prefs.setString('adminToken', reply['token'] as String);
     await _prefs.setString('adminEmail', reply['email'] as String);
+    await _prefs.setBool('adminHasPassword', reply['password'] as bool? ?? true);
     notifyListeners();
     await refresh();
   }
@@ -66,10 +124,12 @@ class AdminState extends ChangeNotifier {
       (await _send('POST', 'forgot-password', {'email': email}))['message'] as String? ??
       'Nếu email này có tài khoản, thư đặt lại mật khẩu vừa được gửi tới.';
 
-  /// Xoá tài khoản quản trị, mọi tài khoản con và báo cáo trên máy chủ.
-  Future<void> deleteAccount(String password) async {
-    await _send('DELETE', 'account', {'password': password});
+  /// Xoá tài khoản quản trị, mọi tài khoản con và báo cáo trên máy chủ. [confirmation] là mật khẩu, hoặc
+  /// email với tài khoản tạo bằng Google.
+  Future<void> deleteAccount(String confirmation) async {
+    await _send('DELETE', 'account', {hasPassword ? 'password' : 'email': confirmation});
     await _prefs.remove('adminEmail');
+    await _prefs.remove('adminHasPassword');
     await _forget();
   }
 
@@ -245,6 +305,7 @@ class AdminState extends ChangeNotifier {
       429 => 'Thử quá nhiều lần. Đợi một phút rồi thử lại nhé.',
       // Máy chủ chưa cập nhật lên bản có chức năng này.
       404 when path == 'forgot-password' => 'Máy chủ chưa lấy lại mật khẩu được. Thử lại sau nhé.',
+      404 when path == 'google-login' => 'Máy chủ chưa bật đăng nhập bằng Google.',
       404 => 'Tài khoản con này không còn nữa.',
       503 => reply['message'] as String? ?? 'Máy chủ đang bận. Thử lại sau nhé.',
       _ => 'Máy chủ đang gặp lỗi. Thử lại sau nhé.',

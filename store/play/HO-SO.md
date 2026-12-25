@@ -6,7 +6,7 @@
 
 | Thứ cần | Ở đâu |
 |---|---|
-| Tệp ứng dụng (AAB) | `build/app/outputs/bundle/playRelease/app-play-release.aab`, bản 1.3.0, mã bản 4 |
+| Tệp ứng dụng (AAB) | `build/app/outputs/bundle/playRelease/app-play-release.aab`, bản 1.3.1, mã bản 5 |
 | Icon 512×512 | [store/play-icon-512.png](../play-icon-512.png) |
 | Ảnh bìa 1024×500 | [feature-graphic-1024x500.png](feature-graphic-1024x500.png) |
 | 8 ảnh màn hình 1080×1920 | [screenshots/](screenshots/), đã xếp đúng thứ tự |
@@ -16,19 +16,27 @@
 | Khoá tải lên | `C:\Users\Administrator\quanlybe-keys\` (sao lưu trước khi làm gì khác) |
 
 Mọi tệp cần tải lên (AAB, icon, ảnh bìa, 8 ảnh màn hình) đã gom sẵn trong thư mục
-`C:\Users\Administrator\Desktop\QuanLyBe-CHPlay-1.3.0`, kèm một bản sao hồ sơ này.
+`C:\Users\Administrator\Desktop\VinBSKids-CHPlay-1.3.1`, kèm một bản sao hồ sơ này.
+
+Đã lỡ tải AAB 1.3.0 (4) lên bản nháp thì xoá nó khỏi bản phát hành và tải AAB 1.3.1 (5) thay vào: bản 5 có
+đăng nhập bằng Google và hộp thoại vị trí ghi rõ "kể cả khi ứng dụng đã đóng", đúng điều Google đòi. Quay video
+khai báo vị trí bằng bản 5.
 
 **Làm xong trước khi gửi duyệt.** Ngày 24/12/2026 máy chủ thật vẫn chạy bản cũ: trang chính sách còn ghi tên cũ
 "Quản Lý Bé" và chưa có trang quên mật khẩu. Người duyệt đối chiếu tên trong chính sách quyền riêng tư với tên
 ứng dụng, nên cập nhật máy chủ trước:
 
-1. Làm theo `3-Viec-tren-may-chu\DOC-TRUOC.txt` trong thư mục trên Desktop: sửa `APP_NAME` và các dòng `MAIL_`
-   trong `.env`, chạy `deploy.sh`, tải tệp APK lên `public/download`.
+1. Làm theo `3-Viec-tren-may-chu\DOC-TRUOC.txt` trong thư mục trên Desktop: sửa `APP_NAME`, các dòng `MAIL_`
+   và thêm `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` trong `.env`; thêm địa chỉ chuyển về trong Google Cloud
+   Console; chạy `deploy.sh`; tải tệp APK lên `public/download`.
 2. Mở trên điện thoại và kiểm tra:
    - https://quanlybe.vi-sos.com/chinh-sach-quyen-rieng-tu có tiêu đề "Chính sách quyền riêng tư của VinBS Kids";
    - https://quanlybe.vi-sos.com/xoa-tai-khoan mở được;
    - https://quanlybe.vi-sos.com/quen-mat-khau gửi được thư tới email của bạn.
 3. Đăng nhập ứng dụng bằng tài khoản thử cho người duyệt, thấy bé "Bé Na".
+4. Đăng xuất, bấm "Tiếp tục với Google", chọn một tài khoản Gmail: vào được màn chính. Trang Google sẽ ghi tên
+   "luyenthi" vì dùng chung màn hình xin quyền với ntracnghiem (xem mục "Đăng nhập bằng Google" trong
+   `server/README.md`).
 
 Tên miền `quanlybe.vi-sos.com` và mã gói `com.vinbs.quanlybe` giữ tên cũ; người dùng không thấy, không cần đổi.
 
@@ -173,6 +181,9 @@ VIEWING THE CHILD'S LOCATION (optional)
 ACCOUNT DELETION
 The "Cài đặt" (Settings) tab at the bottom of the parent's screen has "Xoá tài khoản" (Delete account). It is also available on the web: https://quanlybe.vi-sos.com/xoa-tai-khoan
 
+SIGN IN WITH GOOGLE (optional)
+The sign-in screen also offers "Tiếp tục với Google" (Continue with Google). The test account above uses email and password.
+
 WITHOUT A SECOND DEVICE
 Tap "Làm thử câu hỏi" (Try questions) on the first screen to try the exercises. No account needed.
 
@@ -247,6 +258,9 @@ nhận dạng thiết bị, thông tin hiệu suất, **âm thanh**. Bộ lọc 
 hỏi thẳng CleanBrowsing, ứng dụng không nhận các trang bé mở, chỉ biết bộ lọc có đang bật không. Ứng dụng không ghi âm và không gửi âm thanh lên máy
 chủ của mình; giọng nói do bộ nhận giọng nói của hệ thống xử lý, đã nói rõ trong chính sách quyền riêng tư.
 
+Đăng nhập bằng Google không thêm loại dữ liệu mới: ứng dụng chỉ nhận email và mã tài khoản Google, đã khai ở
+"Địa chỉ email" và "Mã nhận dạng người dùng".
+
 Nhà cung cấp hosting (lưu trữ) và Resend (chuyển thư quên mật khẩu tới email của bố mẹ) chỉ xử lý hộ nên không
 tính là "chia sẻ" theo định nghĩa của Google.
 
@@ -276,18 +290,22 @@ Video: quay theo kịch bản ở mục 7, tải lên YouTube ở chế độ **
 ### Quyền vị trí, kể cả khi chạy nền (Location + background location)
 
 Play Console > Nội dung ứng dụng > Quyền vị trí. Ứng dụng xin `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`
-và `ACCESS_BACKGROUND_LOCATION`. Google xét kỹ quyền vị trí nền và đòi một video cho thấy phần công bố trong
-ứng dụng. Phần khai (tiếng Anh):
+và `ACCESS_BACKGROUND_LOCATION`. Trang này có ba ô, mỗi ô chữ tối đa 500 ký tự. Điền tiếng Anh cho người duyệt.
+
+**Chức năng của ứng dụng** (436/500):
 
 ```
-VinBS Kids is a parental control app (isMonitoringTool = child_monitoring). The parent enables location on the child's device, after an in-app disclosure that must be accepted by tapping "Đồng ý" (Agree).
-
-Core feature: the parent can see where their child is. Location is collected only while the parent has the "Location" page open on their own phone; the child's device then reports its location every few seconds and shows the persistent notice "Bố mẹ đang xem vị trí máy này" (a parent is viewing this location).
-
-Background location (ACCESS_BACKGROUND_LOCATION) is needed because the child is often not actively using the phone when the parent wants to locate it (for example the phone is in a bag or pocket with the screen off). Without background location the parent could only see the location while the child happens to have the app in the foreground, which defeats the purpose of locating a child. The app uses the system LocationManager (no third-party location SDK) and stores only the latest point, no location history.
+VinBS Kids is a parental control app (isMonitoringTool = child_monitoring). Parents install it on their own phone and on their child's phone. When the child has played games or watched videos for the time the parent set, the screen locks and the child answers short reading or math exercises to unlock. From their own phone, parents see play time and answers, change settings, view the child's screen and see where the child's phone is.
 ```
 
-Video cho khai báo vị trí: quay theo kịch bản thứ ba ở mục 7.
+**Quyền truy cập thông tin vị trí** (464/500):
+
+```
+Feature "Xem đang ở đâu" (Where is it now): the parent opens this page on their own phone to see where the child's phone is. While it is open, the child's phone sends its location every few seconds and shows the notice "Bố mẹ đang xem vị trí máy này". Background location is needed because the child's phone is usually in a pocket or bag with the screen off and the app closed. Location is collected only while the parent is viewing; only the latest point is kept.
+```
+
+**Video hướng dẫn:** dưới 30 giây, quay theo kịch bản "Video cho khai báo vị trí nền" ở mục 7, tải lên YouTube ở
+chế độ **Không công khai**, dán đường dẫn vào ô.
 
 ### Quyền Hỗ trợ tiếp cận (Accessibility API)
 
@@ -315,7 +333,7 @@ Video: quay theo kịch bản thứ hai ở mục 7.
 
 1. Thử nghiệm > Thử nghiệm kín > Tạo bản phát hành. Lần đầu, chọn để Google quản lý và bảo vệ khoá ký
    ứng dụng (mặc định).
-2. Tải AAB lên. Tên bản phát hành: `1.3.0 (4)`. Ghi chú phát hành:
+2. Tải AAB lên. Tên bản phát hành: `1.3.1 (5)`. Ghi chú phát hành:
 
 ```
 <vi-VN>
@@ -325,6 +343,7 @@ Bản đầu tiên trên Google Play:
 • Bố mẹ xem giờ chơi và từng câu bé trả lời từ máy của mình.
 • Xem màn hình và vị trí máy Android của bé. Mỗi bé dùng được nhiều máy.
 • Chặn web người lớn bằng bộ lọc miễn phí CleanBrowsing.
+• Đăng nhập nhanh bằng tài khoản Google.
 • Quên mật khẩu thì nhận thư để đặt mật khẩu mới.
 </vi-VN>
 ```
@@ -362,14 +381,14 @@ Quay màn hình máy của bé bằng chức năng quay màn hình sẵn có, kh
 
 ### Video cho khai báo vị trí nền
 
-Cần hai máy, khoảng 60 giây. Quay màn hình máy của bé rồi máy của bố mẹ, ghép lại:
+Google muốn **dưới 30 giây**, phải thấy rõ hộp thoại công bố trước khi Android hỏi quyền. Cần hai máy; bắt đầu
+quay khi máy của bé đã ở trang "Quyền của ứng dụng" (nhập PIN trước khi quay), rồi ghép hai đoạn:
 
-1. Máy của bé: "Dành cho bố mẹ" > nhập PIN > "Quyền của ứng dụng" > "Vị trí" > "Cho phép".
-2. Dừng vài giây ở hộp thoại công bố để đọc được, bấm "Đồng ý".
-3. Ở hộp thoại quyền của Android, chọn "Cho phép mọi lúc" (hoặc vào Cài đặt chọn mục này).
-4. Máy của bố mẹ: mở bé, bấm "Xem đang ở đâu" dưới tên máy, chờ toạ độ hiện ra, bấm "Mở trong bản đồ".
-5. Máy của bé: kéo thanh thông báo xuống, thấy "Bố mẹ đang xem vị trí máy này".
-6. Máy của bố mẹ: quay lại. Máy của bé: thông báo trở lại như cũ.
+1. (0–10 giây) Máy của bé: bấm "Vị trí" > "Cho phép". Hộp thoại "Vị trí" hiện ra: dừng 4–5 giây cho đọc được,
+   bấm "Đồng ý".
+2. (10–15 giây) Ở màn hình quyền của Android, chọn "Cho phép mọi lúc".
+3. (15–25 giây) Máy của bố mẹ: mở bé, bấm "Xem đang ở đâu", chờ toạ độ hiện ra.
+4. (25–30 giây) Máy của bé: kéo thanh thông báo xuống, thấy "Bố mẹ đang xem vị trí máy này".
 
 ### Video cho khai báo Hỗ trợ tiếp cận
 
@@ -384,6 +403,6 @@ Cần hai máy, khoảng 60–90 giây. Quay màn hình máy của bé, rồi qu
 
 ## 8. Mỗi lần cập nhật
 
-1. Tăng `version` trong `pubspec.yaml`, ví dụ từ `1.3.0+4` lên `1.3.1+5`.
+1. Tăng `version` trong `pubspec.yaml`, ví dụ từ `1.3.1+5` lên `1.3.2+6`.
 2. Build AAB theo lệnh ở mục 0, tải lên Thử nghiệm hoặc Bản phát hành chính thức, viết ghi chú phát hành.
 3. Đổi giao diện thì vẽ lại ảnh và cập nhật trang thông tin.

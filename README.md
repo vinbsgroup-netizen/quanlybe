@@ -11,7 +11,7 @@ từ xa. Máy của bé chỉ bắt đầu tính giờ khi tài khoản quản t
 | | Android | iOS | Máy chủ |
 |---|---|---|---|
 | Mã nguồn | Xong | Xong | Xong |
-| Build | Được, bản 1.3.0 (4) | **Chưa build lần nào**, cần máy Mac | Đang chạy tại https://quanlybe.vi-sos.com |
+| Build | Được, bản 1.3.1 (5) | **Chưa build lần nào**, cần máy Mac | Đang chạy tại https://quanlybe.vi-sos.com |
 | Đã thử | Máy ảo Android 14, một điện thoại nubia | Chưa thử trên iPhone | SQLite trên hosting cPanel; chưa thử MySQL |
 | Phát hành | Google Play: hồ sơ ở [store/play/HO-SO.md](store/play/HO-SO.md), chưa nộp. Bản tự cập nhật: tải APK lên máy chủ | App Store: chưa | |
 
@@ -28,7 +28,8 @@ Bản phát hành tối thiểu 15 phút.
 Từ máy của mình, bố mẹ xem được từng câu hỏi bé vừa làm, đáp án, bé trả lời gì, đúng hay sai; xem giờ
 chơi trong ngày; đổi số phút, số bài, trình độ, dạng bài; cho chơi thêm một lượt không cần làm bài; xem
 màn hình máy Android của bé; xem bé đang ở đâu; xem máy của bé có đang chặn web người lớn không. Quên mật
-khẩu thì bấm "Quên mật khẩu?" ở màn đăng nhập để nhận thư đặt mật khẩu mới.
+khẩu thì bấm "Quên mật khẩu?" ở màn đăng nhập để nhận thư đặt mật khẩu mới. Trên Android, bố mẹ đăng nhập
+hoặc tạo tài khoản bằng "Tiếp tục với Google" khi máy chủ đã có khoá Google (xem `server/README.md`).
 
 - Máy Android của bé nhận lệnh trong khoảng 30 giây khi màn hình đang sáng. iPhone chỉ nhận khi bé mở
   VinBS Kids.

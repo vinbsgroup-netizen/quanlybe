@@ -73,6 +73,7 @@ class FakeServer {
   late final client = MockClient((request) async {
     final path = request.url.path.replaceFirst('/api/', '');
     if (path == 'release') return _json({'android': release});
+    if (path == 'auth-options') return _json({'google': false});
     requests.add('${request.method} $path');
     final body = request.body.isEmpty
         ? const <String, dynamic>{}
