@@ -18,7 +18,7 @@ class AccountController extends Controller
             'password' => ['required', 'string', 'min:8', 'max:72'],
         ]));
 
-        return $this->session($user);
+        return $user->adminSession();
     }
 
     public function login(Request $request): array
@@ -29,11 +29,15 @@ class AccountController extends Controller
             'password' => ['required', 'string'],
         ]);
         $user = User::firstWhere('email', $data['email']);
+        if ($user && ! $user->hasPassword()) {
+            throw ValidationException::withMessages(['email' => 'Tài khoản này tạo bằng Google. Bấm “Tiếp tục với '
+                .'Google”, hoặc “Quên mật khẩu?” để đặt mật khẩu.']);
+        }
         if (! $user || ! Hash::check($data['password'], $user->password)) {
             throw ValidationException::withMessages(['email' => 'Email hoặc mật khẩu chưa đúng.']);
         }
 
-        return $this->session($user);
+        return $user->adminSession();
     }
 
     public function logout(Request $request): Response
@@ -45,22 +49,22 @@ class AccountController extends Controller
 
     public function destroy(Request $request): Response
     {
-        $data = $request->validate(['password' => ['required', 'string']]);
         $user = $request->user();
-        if (! Hash::check($data['password'], $user->password)) {
-            throw ValidationException::withMessages(['password' => 'Mật khẩu chưa đúng.']);
+        if ($user->hasPassword()) {
+            $data = $request->validate(['password' => ['required', 'string']]);
+            if (! Hash::check($data['password'], $user->password)) {
+                throw ValidationException::withMessages(['password' => 'Mật khẩu chưa đúng.']);
+            }
+        } else {
+            // Tài khoản tạo bằng Google không có mật khẩu: xác nhận bằng cách gõ lại email.
+            $data = $request->validate(['email' => ['required', 'string']]);
+            if (mb_strtolower(trim($data['email'])) !== $user->email) {
+                throw ValidationException::withMessages(['email' => 'Email chưa đúng với tài khoản này.']);
+            }
         }
         $user->deleteWithChildren();
 
         return response()->noContent();
-    }
-
-    private function session(User $user): array
-    {
-        return [
-            'token' => $user->createToken('admin', ['admin'])->plainTextToken,
-            'email' => $user->email,
-        ];
     }
 
     private function lowercaseEmail(Request $request): void

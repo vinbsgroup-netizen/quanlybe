@@ -47,6 +47,31 @@ cd ~/quanlybe.vi-sos.com && bash deploy.sh
 - Nếu đứng sau proxy hoặc CDN, khai báo `trustProxies` trong `bootstrap/app.php`. Giới hạn số lần đăng
   nhập tính theo địa chỉ IP, nên thiếu bước này thì mọi người dùng bị tính chung.
 
+## Đăng nhập bằng Google
+
+Trên Android, màn đăng nhập có nút "Tiếp tục với Google" khi máy chủ có khoá Google. Ứng dụng mở `/auth/google`
+trong tab Chrome, Google trả về `/auth/google/callback`, máy chủ chuyển tab về ứng dụng kèm mã dùng một lần và
+ứng dụng đổi mã lấy phiên đăng nhập ở `/api/google-login`. Email Google trùng tài khoản đã có thì vào tài khoản đó;
+chưa có thì tạo tài khoản mới không mật khẩu (đặt sau bằng "Quên mật khẩu?"). Chỉ xin email, không lấy tên hay ảnh.
+
+Dùng chung OAuth client loại Web của dự án ntracnghiem:
+
+1. Google Cloud Console > APIs & Services > Credentials, mở OAuth client mà ntracnghiem đang dùng, thêm vào
+   **Authorized redirect URIs**: `https://quanlybe.vi-sos.com/auth/google/callback`. Lưu.
+2. Nếu Google báo tên miền chưa được phép: Google Auth Platform > Branding > Authorized domains, thêm `vi-sos.com`.
+3. Trong `~/quanlybe.vi-sos.com/.env` trên hosting, thêm hai dòng, chép giá trị từ `.env` của ntracnghiem:
+
+```
+GOOGLE_CLIENT_ID=<giá trị GOOGLE_CLIENT_ID của ntracnghiem>
+GOOGLE_CLIENT_SECRET=<giá trị GOOGLE_CLIENT_SECRET của ntracnghiem>
+```
+
+4. Chạy `bash deploy.sh`. Mở `https://quanlybe.vi-sos.com/api/auth-options`: phải thấy `{"google":true}`.
+
+Trang chọn tài khoản của Google ghi tên ứng dụng của màn hình xin quyền (OAuth consent screen) chung, hiện là
+"luyenthi". Muốn Google ghi "VinBS Kids" thì tạo dự án Google Cloud riêng với OAuth client riêng rồi thay hai
+dòng trên; ứng dụng không cần build lại.
+
 ## Gửi thư quên mật khẩu
 
 Bố mẹ bấm "Quên mật khẩu?" trong ứng dụng hoặc mở `/quen-mat-khau`, máy chủ gửi thư có đường dẫn tới

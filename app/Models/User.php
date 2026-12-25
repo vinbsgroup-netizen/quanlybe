@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\HasApiTokens;
 
 /** Tài khoản quản trị của bố mẹ. */
-#[Fillable(['email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable(['email', 'password', 'google_id'])]
+#[Hidden(['password', 'remember_token', 'google_id'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -23,6 +23,22 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return ['password' => 'hashed'];
+    }
+
+    /** Tài khoản tạo bằng Google chưa có mật khẩu, tới khi bố mẹ đặt qua "Quên mật khẩu?". */
+    public function hasPassword(): bool
+    {
+        return filled($this->password);
+    }
+
+    /** Phiên đăng nhập mới trên máy của bố mẹ. */
+    public function adminSession(): array
+    {
+        return [
+            'token' => $this->createToken('admin', ['admin'])->plainTextToken,
+            'email' => $this->email,
+            'password' => $this->hasPassword(),
+        ];
     }
 
     public function children(): HasMany

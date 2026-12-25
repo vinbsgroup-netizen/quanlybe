@@ -4,11 +4,13 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ChildController;
 use App\Http\Controllers\DeviceAdminController;
 use App\Http\Controllers\DeviceController;
+use App\Http\Controllers\GoogleLoginController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ReleaseController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('release', ReleaseController::class);
+Route::get('auth-options', [GoogleLoginController::class, 'options']);
 
 // Giới hạn số lần thử để không dò được mật khẩu và mã liên kết.
 Route::middleware('throttle:10,1')->group(function () {
@@ -16,6 +18,7 @@ Route::middleware('throttle:10,1')->group(function () {
     Route::post('login', [AccountController::class, 'login']);
     Route::post('device/link', [DeviceController::class, 'link']);
     Route::post('forgot-password', [PasswordResetController::class, 'api']);
+    Route::post('google-login', [GoogleLoginController::class, 'exchange']);
 });
 
 // Tài khoản quản trị, dùng trên máy của bố mẹ.

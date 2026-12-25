@@ -27,6 +27,10 @@ class AccountDeletionController extends Controller
             'password' => ['required', 'string'],
         ]);
         $user = User::firstWhere('email', mb_strtolower(trim($data['email'])));
+        if ($user && ! $user->hasPassword()) {
+            throw ValidationException::withMessages(['email' => 'Tài khoản này tạo bằng Google nên chưa có mật khẩu. '
+                .'Xoá trong ứng dụng, hoặc đặt mật khẩu ở trang Quên mật khẩu rồi quay lại đây.']);
+        }
         if (! $user || ! Hash::check($data['password'], $user->password)) {
             throw ValidationException::withMessages(['email' => 'Email hoặc mật khẩu chưa đúng.']);
         }
