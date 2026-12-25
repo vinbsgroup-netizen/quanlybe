@@ -1,0 +1,39 @@
+Các việc trên hosting quanlybe.vi-sos.com (cPanel) và Google Cloud, làm theo thứ tự.
+Tệp .apk ở đây KHÔNG dùng cho CH Play; CH Play chỉ nhận tệp .aab ở thư mục 1.
+
+1. SỬA TỆP .env TRÊN HOSTING
+   Mở C:\Users\Administrator\quanlybe-keys\env-hosting.txt trên máy tính: các dòng cần chép đã điền sẵn
+   giá trị (tên ứng dụng, thư quên mật khẩu qua Resend, đăng nhập Google). Tệp này có mật khẩu, không gửi
+   cho ai và không đưa lên git.
+   cPanel > File Manager, mở tệp quanlybe.vi-sos.com/.env (bật "Show Hidden Files" nếu không thấy).
+   Dòng nào đã có thì SỬA giá trị cho giống env-hosting.txt, dòng nào chưa có thì thêm vào cuối tệp.
+   Không để hai dòng trùng tên. Các dòng gồm: APP_NAME, MAIL_MAILER, MAIL_SCHEME, MAIL_HOST, MAIL_PORT,
+   MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM_ADDRESS, MAIL_FROM_NAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
+   GOOGLE_REDIRECT_URI.
+
+2. CHO GOOGLE CHUYỂN VỀ MÁY CHỦ VINBS KIDS
+   https://console.cloud.google.com > chọn dự án của ntracnghiem > APIs & Services > Credentials.
+   Mở OAuth 2.0 Client ID loại "Web application" mà ntracnghiem đang dùng (Client ID trùng với dòng
+   GOOGLE_CLIENT_ID ở trên). Ở "Authorized redirect URIs" bấm "Add URI", dán:
+
+   https://quanlybe.vi-sos.com/auth/google/callback
+
+   Bấm Save. Giữ nguyên các địa chỉ cũ của ntracnghiem.
+   Nếu Google báo tên miền chưa được phép: Google Auth Platform > Branding > Authorized domains, thêm vi-sos.com.
+
+3. CẬP NHẬT MÁY CHỦ
+   cPanel > Terminal:  cd ~/quanlybe.vi-sos.com && bash deploy.sh
+   (lấy mã mới, cập nhật bảng tài khoản, nạp cấu hình ở bước 1)
+
+4. ĐĂNG BẢN TỰ CẬP NHẬT
+   File Manager, thư mục quanlybe.vi-sos.com/public/download: tải lên quanlybe-1.3.1-5.apk, giữ nguyên tên.
+   Có thể xoá tệp quanlybe-1.3.0-4.apk nếu đã tải lên trước đó.
+   Mở https://quanlybe.vi-sos.com/api/release: phải thấy "build":5 và tên tệp này.
+
+5. THỬ
+   - https://quanlybe.vi-sos.com/api/auth-options phải ghi {"google":true}.
+   - https://quanlybe.vi-sos.com/chinh-sach-quyen-rieng-tu có tiêu đề "Chính sách quyền riêng tư của VinBS Kids".
+   - https://quanlybe.vi-sos.com/quen-mat-khau: nhập email của bạn, thư tới từ noreply@luyenthitracnghiemphaply.com
+     (xem cả mục Thư rác).
+   - Trên điện thoại cài bản mới: đăng xuất, bấm "Tiếp tục với Google", chọn tài khoản Gmail, vào được màn chính.
+     Trang Google ghi tên "luyenthi" vì dùng chung với ntracnghiem; vẫn đăng nhập bình thường.

@@ -6,17 +6,26 @@
 
 | Thứ cần | Ở đâu |
 |---|---|
-| Tệp ứng dụng (AAB) | `build/app/outputs/bundle/playRelease/app-play-release.aab`, bản 1.3.1, mã bản 5 |
-| Icon 512×512 | [store/play-icon-512.png](../play-icon-512.png) |
-| Ảnh bìa 1024×500 | [feature-graphic-1024x500.png](feature-graphic-1024x500.png) |
-| 8 ảnh màn hình 1080×1920 | [screenshots/](screenshots/), đã xếp đúng thứ tự |
+| Tệp ứng dụng (AAB) | [1-Tai-len-CH-Play/quanlybe-1.3.1-5.aab](1-Tai-len-CH-Play/), bản 1.3.1, mã bản 5 |
+| Icon 512×512 | [2-Do-hoa/icon-512x512.png](2-Do-hoa/icon-512x512.png) |
+| Ảnh bìa 1024×500 | [2-Do-hoa/anh-bia-1024x500.png](2-Do-hoa/anh-bia-1024x500.png) |
+| 8 ảnh màn hình 1080×1920 | [2-Do-hoa/anh-man-hinh/](2-Do-hoa/anh-man-hinh/), tải lên theo số đầu tên tệp, 01 tới 08 |
 | Chính sách quyền riêng tư | https://quanlybe.vi-sos.com/chinh-sach-quyen-rieng-tu |
 | Trang xoá tài khoản | https://quanlybe.vi-sos.com/xoa-tai-khoan |
 | Tài khoản thử cho người duyệt | `C:\Users\Administrator\quanlybe-keys\tai-khoan-thu-google-play.txt` (không đưa lên git) |
 | Khoá tải lên | `C:\Users\Administrator\quanlybe-keys\` (sao lưu trước khi làm gì khác) |
 
-Mọi tệp cần tải lên (AAB, icon, ảnh bìa, 8 ảnh màn hình) đã gom sẵn trong thư mục
-`C:\Users\Administrator\Desktop\VinBSKids-CHPlay-1.3.1`, kèm một bản sao hồ sơ này.
+Mọi thứ nằm trong thư mục `store/play` này:
+
+- `1-Tai-len-CH-Play`: tệp AAB, tệp duy nhất CH Play nhận;
+- `2-Do-hoa`: icon, ảnh bìa, 8 ảnh màn hình;
+- `3-Viec-tren-may-chu`: `DOC-TRUOC.txt` (việc trên hosting) và tệp APK tự cập nhật, không dùng cho CH Play;
+- `4-Video`: video cho các khai báo, tải lên YouTube rồi dán đường dẫn (tệp lớn, không đưa lên git);
+- `huong-dan-ch-play.html`: hồ sơ này dạng trang web, có nút Chép và số ký tự. Sửa hồ sơ xong thì chạy
+  `python store/play/build_guide.py` để dựng lại.
+
+Tệp AAB và APK không đưa lên git (tệp lớn); build xong thì chép vào hai thư mục trên, đặt tên
+`quanlybe-<phiên bản>-<mã bản>.aab` / `.apk`.
 
 Đã lỡ tải AAB 1.3.0 (4) lên bản nháp thì xoá nó khỏi bản phát hành và tải AAB 1.3.1 (5) thay vào: bản 5 có
 đăng nhập bằng Google và hộp thoại vị trí ghi rõ "kể cả khi ứng dụng đã đóng", đúng điều Google đòi. Quay video
@@ -26,7 +35,7 @@ khai báo vị trí bằng bản 5.
 "Quản Lý Bé" và chưa có trang quên mật khẩu. Người duyệt đối chiếu tên trong chính sách quyền riêng tư với tên
 ứng dụng, nên cập nhật máy chủ trước:
 
-1. Làm theo `3-Viec-tren-may-chu\DOC-TRUOC.txt` trong thư mục trên Desktop: sửa `APP_NAME`, các dòng `MAIL_`
+1. Làm theo [3-Viec-tren-may-chu/DOC-TRUOC.txt](3-Viec-tren-may-chu/DOC-TRUOC.txt): sửa `APP_NAME`, các dòng `MAIL_`
    và thêm `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` trong `.env`; thêm địa chỉ chuyển về trong Google Cloud
    Console; chạy `deploy.sh`; tải tệp APK lên `public/download`.
 2. Mở trên điện thoại và kiểm tra:
@@ -235,6 +244,9 @@ Câu hỏi chung:
 | Có thu thập hoặc chia sẻ dữ liệu người dùng không? | Có |
 | Mọi dữ liệu đều mã hoá khi truyền đi? | Có (HTTPS) |
 | Người dùng yêu cầu xoá dữ liệu được không? | Có. Đường dẫn: https://quanlybe.vi-sos.com/xoa-tai-khoan |
+| Ứng dụng có cho tạo tài khoản không? | Có. Cách tạo: **Tên người dùng và mật khẩu**, và **OAuth** (Đăng nhập bằng Google) |
+| Đường liên kết để yêu cầu xoá tài khoản | https://quanlybe.vi-sos.com/xoa-tai-khoan |
+| Xoá một phần dữ liệu mà không xoá tài khoản? | Có: bố mẹ xoá từng bé hoặc gỡ từng máy ngay trong ứng dụng |
 
 Loại dữ liệu cần tích. Mọi loại đều: **thu thập, không chia sẻ, không xử lý tạm thời, bắt buộc**.
 
@@ -304,8 +316,8 @@ VinBS Kids is a parental control app (isMonitoringTool = child_monitoring). Pare
 Feature "Xem đang ở đâu" (Where is it now): the parent opens this page on their own phone to see where the child's phone is. While it is open, the child's phone sends its location every few seconds and shows the notice "Bố mẹ đang xem vị trí máy này". Background location is needed because the child's phone is usually in a pocket or bag with the screen off and the app closed. Location is collected only while the parent is viewing; only the latest point is kept.
 ```
 
-**Video hướng dẫn:** dưới 30 giây, quay theo kịch bản "Video cho khai báo vị trí nền" ở mục 7, tải lên YouTube ở
-chế độ **Không công khai**, dán đường dẫn vào ô.
+**Video hướng dẫn:** đã quay sẵn trên máy ảo, bản 1.3.1 (5): `4-Video/video-vi-tri-nen.mp4` (27,9 giây, chú thích
+tiếng Anh cho người duyệt). Tải lên YouTube, phần Chế độ hiển thị chọn **Không công khai**, dán đường dẫn vào ô.
 
 ### Quyền Hỗ trợ tiếp cận (Accessibility API)
 
@@ -381,6 +393,9 @@ Quay màn hình máy của bé bằng chức năng quay màn hình sẵn có, kh
 
 ### Video cho khai báo vị trí nền
 
+Đã có: `4-Video/video-vi-tri-nen.mp4`, quay trên hai máy ảo Android 14 với máy chủ thử, tài khoản thử và vị trí giả
+(Hồ Hoàn Kiếm). Kịch bản dưới đây để quay lại khi giao diện đổi.
+
 Google muốn **dưới 30 giây**, phải thấy rõ hộp thoại công bố trước khi Android hỏi quyền. Cần hai máy; bắt đầu
 quay khi máy của bé đã ở trang "Quyền của ứng dụng" (nhập PIN trước khi quay), rồi ghép hai đoạn:
 
@@ -404,5 +419,5 @@ Cần hai máy, khoảng 60–90 giây. Quay màn hình máy của bé, rồi qu
 ## 8. Mỗi lần cập nhật
 
 1. Tăng `version` trong `pubspec.yaml`, ví dụ từ `1.3.1+5` lên `1.3.2+6`.
-2. Build AAB theo lệnh ở mục 0, tải lên Thử nghiệm hoặc Bản phát hành chính thức, viết ghi chú phát hành.
+2. Build AAB theo lệnh ở mục 0, chép vào `1-Tai-len-CH-Play` với tên mới, tải lên Thử nghiệm hoặc Bản phát hành chính thức, viết ghi chú phát hành.
 3. Đổi giao diện thì vẽ lại ảnh và cập nhật trang thông tin.

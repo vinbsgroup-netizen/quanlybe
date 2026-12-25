@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "store/screenshots/raw"
-OUT = ROOT / "store/play/screenshots"
+OUT = ROOT / "store/play/2-Do-hoa/anh-man-hinh"
 FONT = ROOT / "assets/fonts/BeVietnamPro-Bold.ttf"
 
 W, H = 1080, 1920

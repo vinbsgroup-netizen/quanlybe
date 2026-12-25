@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn điền Google Play · VinBS Kids</title>
+<style>
+  :root { --forest:#0f4d3b; --leaf:#1e8a63; --mint:#e3f1ea; --paper:#f4f7f5; --ink:#14231d; --muted:#5e6e68;
+          --line:#e0e7e3; --sun:#ffc23d; --coral:#cf4636; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--paper); }
+  header.top { background:var(--forest); color:#fff; padding:22px 24px; position:sticky; top:0; z-index:5;
+               display:flex; gap:16px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+  header.top h1 { margin:0; font-size:21px; line-height:1.3; }
+  header.top .sub { color:#cfe6dc; font-size:14px; }
+  .progress { background:rgba(255,255,255,.15); border-radius:999px; padding:6px 14px; font-weight:600; white-space:nowrap; }
+  .layout { display:grid; grid-template-columns:270px 1fr; gap:24px; max-width:1240px; margin:0 auto; padding:24px; }
+  nav { position:sticky; top:100px; align-self:start; background:#fff; border:1px solid var(--line); border-radius:18px; padding:12px; max-height:calc(100vh - 124px); overflow:auto; }
+  nav a { display:flex; gap:8px; align-items:flex-start; padding:8px 10px; border-radius:10px; color:var(--ink); text-decoration:none; font-size:14.5px; }
+  nav a:hover { background:var(--mint); }
+  nav a .tick { width:18px; flex:none; color:var(--leaf); font-weight:700; }
+  nav a.done { color:var(--muted); }
+  nav a.l3 { padding:5px 10px 5px 30px; font-size:13.5px; }
+  main > h1 { display:none; }
+  .intro { background:#fff; border:1px solid var(--line); border-radius:18px; padding:16px 22px; margin-bottom:20px; }
+  .intro p { margin:6px 0; }
+  section.card { background:#fff; border:1px solid var(--line); border-radius:20px; padding:6px 26px 18px; margin-bottom:20px; scroll-margin-top:110px; }
+  section.card.done { opacity:.62; }
+  h2 { font-size:21px; margin:16px 0 8px; }
+  h3 { scroll-margin-top:110px; font-size:17.5px; margin:26px 0 6px; padding-top:14px; border-top:1px solid var(--line); }
+  h2 label, h3 label { display:flex; gap:10px; align-items:center; cursor:pointer; }
+  input[type=checkbox] { width:20px; height:20px; accent-color:var(--leaf); flex:none; }
+  p { margin:10px 0; }
+  ul, ol { padding-left:24px; margin:8px 0; }
+  li { margin:4px 0; }
+  a { color:var(--leaf); }
+  code { background:var(--mint); color:var(--forest); padding:1px 6px; border-radius:6px; font-size:.92em; word-break:break-word; }
+  .table { overflow-x:auto; margin:10px 0; }
+  table { border-collapse:collapse; width:100%; font-size:15px; }
+  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--paper); }
+  .paste { border:1px solid #cfe0d7; border-radius:14px; margin:10px 0 16px; overflow:hidden; background:#fbfdfc; }
+  .paste .bar { display:flex; justify-content:space-between; align-items:center; padding:6px 8px 6px 14px; background:var(--mint); }
+  .count { color:var(--muted); font-size:13.5px; font-weight:600; }
+  .count.over { color:var(--coral); }
+  button.copy { font:inherit; font-weight:700; border:0; border-radius:10px; padding:6px 18px; background:var(--forest); color:#fff; cursor:pointer; }
+  button.copy.ok { background:var(--leaf); }
+  pre { margin:0; padding:12px 14px; white-space:pre-wrap; word-break:break-word; font:14px/1.55 ui-monospace,Consolas,monospace; max-height:420px; overflow:auto; }
+  @media (max-width: 900px) { .layout { grid-template-columns:1fr; } nav { position:static; max-height:none; } }
+  @media print { header.top, nav, button.copy { display:none; } .layout { display:block; } section.card { break-inside:avoid-page; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Hướng dẫn điền Google Play · VinBS Kids</h1>
+  <div class="sub">Dựng từ HO-SO.md. Làm theo thứ tự; bấm “Chép” rồi dán vào ô tương ứng trên Play Console.</div></div>
+  <div class="progress" id="progress"></div>
+</header>
+<div class="layout">
+<nav id="toc"><a href="#muc-1" class="l2"><span class="tick"></span><span>0. Chuẩn bị</span></a><a href="#muc-2" class="l2"><span class="tick"></span><span>1. Tạo tài khoản nhà phát triển</span></a><a href="#muc-3" class="l2"><span class="tick"></span><span>2. Tạo ứng dụng</span></a><a href="#muc-4" class="l2"><span class="tick"></span><span>3. Trang thông tin chính (Main store listing)</span></a><a href="#muc-5" class="l2"><span class="tick"></span><span>4. Nội dung ứng dụng (App content)</span></a><a href="#muc-5-1" class="l3"><span class="tick"></span><span>Chính sách quyền riêng tư</span></a><a href="#muc-5-2" class="l3"><span class="tick"></span><span>Quyền truy cập ứng dụng (App access)</span></a><a href="#muc-5-3" class="l3"><span class="tick"></span><span>Quảng cáo</span></a><a href="#muc-5-4" class="l3"><span class="tick"></span><span>Xếp hạng nội dung (Content rating)</span></a><a href="#muc-5-5" class="l3"><span class="tick"></span><span>Đối tượng mục tiêu (Target audience)</span></a><a href="#muc-5-6" class="l3"><span class="tick"></span><span>Ứng dụng tin tức, chính phủ, tài chính, sức khoẻ</span></a><a href="#muc-5-7" class="l3"><span class="tick"></span><span>Mã nhận dạng quảng cáo (Advertising ID)</span></a><a href="#muc-5-8" class="l3"><span class="tick"></span><span>An toàn dữ liệu (Data safety)</span></a><a href="#muc-5-9" class="l3"><span class="tick"></span><span>Quyền dịch vụ chạy trên nền trước (Foreground service)</span></a><a href="#muc-5-10" class="l3"><span class="tick"></span><span>Quyền vị trí, kể cả khi chạy nền (Location + background location)</span></a><a href="#muc-5-11" class="l3"><span class="tick"></span><span>Quyền Hỗ trợ tiếp cận (Accessibility API)</span></a><a href="#muc-5-12" class="l3"><span class="tick"></span><span>Các khai báo khác có thể hiện ra</span></a><a href="#muc-6" class="l2"><span class="tick"></span><span>5. Thử nghiệm kín (Closed testing)</span></a><a href="#muc-7" class="l2"><span class="tick"></span><span>6. Xin phát hành chính thức (Production)</span></a><a href="#muc-8" class="l2"><span class="tick"></span><span>7. Kịch bản video cho khai báo dịch vụ chạy nền</span></a><a href="#muc-8-1" class="l3"><span class="tick"></span><span>Video cho khai báo vị trí nền</span></a><a href="#muc-8-2" class="l3"><span class="tick"></span><span>Video cho khai báo Hỗ trợ tiếp cận</span></a><a href="#muc-9" class="l2"><span class="tick"></span><span>8. Mỗi lần cập nhật</span></a></nav>
+<main>
+<div class="intro">
+  <p><strong>Cách dùng:</strong> mở Play Console ở một tab, trang này ở tab khác. Mỗi khung xám có số ký tự
+  (đỏ nếu quá giới hạn) và nút <strong>Chép</strong>. Xong mục nào thì tích ô ở tiêu đề mục đó; trình duyệt nhớ
+  lại cho lần mở sau.</p>
+  <p>Tài khoản thử cho người duyệt và khoá ký <strong>không</strong> nằm trong trang này: xem thư mục
+  <code>C:\Users\Administrator\quanlybe-keys</code>.</p>
+</div>
+<h1>Hồ sơ đăng VinBS Kids lên Google Play</h1>
+<p>Đi theo thứ tự các mục trong Play Console. Phần trong khung xám là để chép nguyên văn vào ô tương ứng.</p>
+<section class="card" id="muc-1">
+<h2><label><input type="checkbox" data-done="muc-1"> <span>0. Chuẩn bị</span></label></h2>
+<div class="table"><table><thead><tr>
+<th>Thứ cần</th>
+<th>Ở đâu</th>
+</tr></thead><tbody>
+<tr><td>Tệp ứng dụng (AAB)</td><td>1-Tai-len-CH-Play/quanlybe-1.3.1-5.aab, bản 1.3.1, mã bản 5</td></tr>
+<tr><td>Icon 512×512</td><td>2-Do-hoa/icon-512x512.png</td></tr>
+<tr><td>Ảnh bìa 1024×500</td><td>2-Do-hoa/anh-bia-1024x500.png</td></tr>
+<tr><td>8 ảnh màn hình 1080×1920</td><td>2-Do-hoa/anh-man-hinh/, tải lên theo số đầu tên tệp, 01 tới 08</td></tr>
+<tr><td>Chính sách quyền riêng tư</td><td><a href="https://quanlybe.vi-sos.com/chinh-sach-quyen-rieng-tu" target="_blank" rel="noopener">https://quanlybe.vi-sos.com/chinh-sach-quyen-rieng-tu</a></td></tr>
+<tr><td>Trang xoá tài khoản</td><td><a href="https://quanlybe.vi-sos.com/xoa-tai-khoan" target="_blank" rel="noopener">https://quanlybe.vi-sos.com/xoa-tai-khoan</a></td></tr>
+<tr><td>Tài khoản thử cho người duyệt</td><td><code>C:\Users\Administrator\quanlybe-keys\tai-khoan-thu-google-play.txt</code> (không đưa lên git)</td></tr>
+<tr><td>Khoá tải lên</td><td><code>C:\Users\Administrator\quanlybe-keys\</code> (sao lưu trước khi làm gì khác)</td></tr>
+</tbody></table></div>
+<p>Mọi thứ nằm trong thư mục <code>store/play</code> này:</p>
+<ul>
+<li><code>1-Tai-len-CH-Play</code>: tệp AAB, tệp duy nhất CH Play nhận;
+</li>
+<li><code>2-Do-hoa</code>: icon, ảnh bìa, 8 ảnh màn hình;
+</li>
+<li><code>3-Viec-tren-may-chu</code>: <code>DOC-TRUOC.txt</code> (việc trên hosting) và tệp APK tự cập nhật, không dùng cho CH Play;
+</li>
+<li><code>4-Video</code>: video cho các khai báo, tải lên YouTube rồi dán đường dẫn (tệp lớn, không đưa lên git);
+</li>
+<li><code>huong-dan-ch-play.html</code>: hồ sơ này dạng trang web, có nút Chép và số ký tự. Sửa hồ sơ xong thì chạy <code>python store/play/build_guide.py</code> để dựng lại.
+</li></ul>
+<p>Tệp AAB và APK không đưa lên git (tệp lớn); build xong thì chép vào hai thư mục trên, đặt tên <code>quanlybe-&lt;phiên bản&gt;-&lt;mã bản&gt;.aab</code> / <code>.apk</code>.</p>
+<p>Đã lỡ tải AAB 1.3.0 (4) lên bản nháp thì xoá nó khỏi bản phát hành và tải AAB 1.3.1 (5) thay vào: bản 5 có đăng nhập bằng Google và hộp thoại vị trí ghi rõ "kể cả khi ứng dụng đã đóng", đúng điều Google đòi. Quay video khai báo vị trí bằng bản 5.</p>
+<p><strong>Làm xong trước khi gửi duyệt.</strong> Ngày 24/12/2026 máy chủ thật vẫn chạy bản cũ: trang chính sách còn ghi tên cũ "Quản Lý Bé" và chưa có trang quên mật khẩu. Người duyệt đối chiếu tên trong chính sách quyền riêng tư với tên ứng dụng, nên cập nhật máy chủ trước:</p>
+<ol>
+<li>Làm theo 3-Viec-tren-may-chu/DOC-TRUOC.txt: sửa <code>APP_NAME</code>, các dòng <code>MAIL_</code> và thêm <code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code> trong <code>.env</code>; thêm địa chỉ chuyển về trong Google Cloud Console; chạy <code>deploy.sh</code>; tải tệp APK lên <code>public/download</code>.
+</li>
+<li>Mở trên điện thoại và kiểm tra:
+<ul>
+<li><a href="https://quanlybe.vi-sos.com/chinh-sach-quyen-rieng-tu" target="_blank" rel="noopener">https://quanlybe.vi-sos.com/chinh-sach-quyen-rieng-tu</a> có tiêu đề "Chính sách quyền riêng tư của VinBS Kids";
+</li>
+<li><a href="https://quanlybe.vi-sos.com/xoa-tai-khoan" target="_blank" rel="noopener">https://quanlybe.vi-sos.com/xoa-tai-khoan</a> mở được;
+</li>
+<li><a href="https://quanlybe.vi-sos.com/quen-mat-khau" target="_blank" rel="noopener">https://quanlybe.vi-sos.com/quen-mat-khau</a> gửi được thư tới email của bạn.
+</li></ul>
+</li>
+<li>Đăng nhập ứng dụng bằng tài khoản thử cho người duyệt, thấy bé "Bé Na".
+</li>
+<li>Đăng xuất, bấm "Tiếp tục với Google", chọn một tài khoản Gmail: vào được màn chính. Trang Google sẽ ghi tên "luyenthi" vì dùng chung màn hình xin quyền với ntracnghiem (xem mục "Đăng nhập bằng Google" trong <code>server/README.md</code>).
+</li></ol>
+<p>Tên miền <code>quanlybe.vi-sos.com</code> và mã gói <code>com.vinbs.quanlybe</code> giữ tên cũ; người dùng không thấy, không cần đổi.</p>
+<p>Build lại AAB khi đổi mã: tăng số sau dấu <code>+</code> của <code>version</code> trong <code>pubspec.yaml</code>, rồi chạy</p>
+<div class="paste"><div class="bar"><span class="count">100 ký tự</span><button type="button" class="copy">Chép</button></div><pre>flutter build appbundle --release --flavor play --dart-define=SERVER_URL=https://quanlybe.vi-sos.com</pre></div>
+<p>Vẽ lại ảnh khi đổi giao diện: <code>flutter test store/screenshots/render_test.dart</code>, rồi <code>python store/screenshots/compose.py</code>. Ảnh bìa: <code>python store/screenshots/feature_graphic.py</code>.</p>
+</section>
+<section class="card" id="muc-2">
+<h2><label><input type="checkbox" data-done="muc-2"> <span>1. Tạo tài khoản nhà phát triển</span></label></h2>
+<ul>
+<li><a href="https://play.google.com/console" target="_blank" rel="noopener">https://play.google.com/console</a>, phí 25 USD một lần, xác minh giấy tờ tùy thân và số điện thoại.
+</li>
+<li>Tên nhà phát triển: <strong>VinBS</strong>. Email liên hệ: <strong>vinbsgroup@gmail.com</strong>.
+</li>
+<li>Tài khoản cá nhân tạo sau tháng 11/2023 phải chạy thử nghiệm kín với ít nhất 12 người, liên tục 14 ngày, mới được xin phát hành chính thức (mục 5). Tài khoản tổ chức cần số D-U-N-S và không phải qua bước này.
+</li></ul>
+</section>
+<section class="card" id="muc-3">
+<h2><label><input type="checkbox" data-done="muc-3"> <span>2. Tạo ứng dụng</span></label></h2>
+<div class="table"><table><thead><tr>
+<th>Ô</th>
+<th>Điền</th>
+</tr></thead><tbody>
+<tr><td>Tên ứng dụng</td><td><code>VinBS Kids: Giờ chơi &amp; Bài tập</code></td></tr>
+<tr><td>Ngôn ngữ mặc định</td><td>Tiếng Việt – vi-VN</td></tr>
+<tr><td>Ứng dụng hay trò chơi</td><td>Ứng dụng</td></tr>
+<tr><td>Miễn phí hay có phí</td><td>Miễn phí</td></tr>
+</tbody></table></div>
+<p>Tích hai ô cam kết về chính sách và luật xuất khẩu Hoa Kỳ.</p>
+</section>
+<section class="card" id="muc-4">
+<h2><label><input type="checkbox" data-done="muc-4"> <span>3. Trang thông tin chính (Main store listing)</span></label></h2>
+<p><strong>Tên ứng dụng</strong> (tối đa 30 ký tự):</p>
+<div class="paste"><div class="bar"><span class="count">30/30 ký tự</span><button type="button" class="copy">Chép</button></div><pre>VinBS Kids: Giờ chơi &amp; Bài tập</pre></div>
+<p><strong>Mô tả ngắn</strong> (tối đa 80 ký tự):</p>
+<div class="paste"><div class="bar"><span class="count">78/80 ký tự</span><button type="button" class="copy">Chép</button></div><pre>Hết giờ chơi game, xem video thì bé làm bài nhỏ để chơi tiếp. Bố mẹ xem từ xa.</pre></div>
+<p><strong>Mô tả đầy đủ</strong> (tối đa 4000 ký tự):</p>
+<div class="paste"><div class="bar"><span class="count">3160/4000 ký tự</span><button type="button" class="copy">Chép</button></div><pre>VinBS Kids giúp bố mẹ giới hạn thời gian bé chơi game và xem video mà không phải giằng co. Hết giờ, màn hình tự khoá. Bé làm đúng vài bài tập nhỏ là được chơi tiếp. Vừa chơi, vừa học đọc, học tính mỗi ngày.
+
+CÁCH DÙNG
+• Cài VinBS Kids trên máy của bố mẹ và trên máy của bé.
+• Trên máy của bố mẹ: tạo tài khoản, thêm bé, lấy mã liên kết.
+• Trên máy của bé: nhập mã, đặt mã PIN cho bố mẹ, cấp quyền.
+• Bố mẹ bật &quot;Giám sát giờ chơi&quot; là xong.
+
+KHI HẾT GIỜ
+• Bé chơi game hoặc xem video đủ 15 phút thì màn hình khoá lại. Bố mẹ chỉnh được từ 15 đến 60 phút.
+• Bé làm đúng 3 bài thì được chơi tiếp một lượt. Bố mẹ chỉnh được từ 3 đến 10 bài.
+• Ba dạng bài: đọc số, đọc chữ, phép tính. Bốn trình độ: Mầm non, Lớp 1, Lớp 2, Lớp 3.
+• Bé đọc to, ứng dụng nghe và chấm. Máy không nghe được giọng nói thì bài đọc chuyển sang dạng chọn đáp án.
+• Trả lời sai, ứng dụng đọc đáp án đúng để bé học theo.
+
+BỐ MẸ THEO DÕI TỪ XA
+• Xem từng câu bé vừa làm: đề bài, đáp án, bé trả lời gì, đúng hay sai.
+• Xem tổng giờ chơi trong ngày, ứng dụng nào dùng bao lâu, số lần hết giờ.
+• Đổi số phút, số bài, trình độ, dạng bài. Máy của bé nhận thay đổi trong khoảng 30 giây.
+• Cho bé chơi thêm một lượt không cần làm bài khi cần.
+• Xem màn hình máy Android của bé ngay lúc đó để biết bé đang xem gì. Máy của bé hiện thông báo trong lúc bố mẹ xem.
+• Xem máy Android của bé đang ở đâu, mở ngay trong ứng dụng bản đồ. Máy của bé hiện thông báo trong lúc bố mẹ xem vị trí.
+• Quản lý nhiều bé trong một tài khoản, và mỗi bé dùng được nhiều máy (điện thoại, máy tính bảng).
+
+AN TOÀN CHO BÉ
+• Chỉ người có mã PIN mới vào được khu vực bố mẹ trên máy của bé.
+• Bé không tự gỡ được ứng dụng khi bố mẹ bật quyền chống gỡ.
+• Mất mạng thì máy của bé vẫn giữ cài đặt gần nhất và khoá như thường.
+• Chặn trang web người lớn bằng bộ lọc miễn phí CleanBrowsing (Android) hoặc bộ lọc có sẵn của Apple (iPhone). Google và YouTube chỉ hiện kết quả an toàn.
+• Nút &quot;Làm thử câu hỏi&quot; cho bố mẹ xem trước bài của từng lớp, không cần tài khoản.
+
+QUYỀN RIÊNG TƯ
+• Không quảng cáo, không bán dữ liệu, không dùng công cụ theo dõi của bên thứ ba.
+• Máy chủ chỉ giữ báo cáo mới nhất trong ngày của mỗi máy, không lưu lịch sử.
+• Ứng dụng không ghi âm. Giọng đọc của bé do bộ nhận giọng nói của điện thoại xử lý.
+• Ảnh màn hình và vị trí chỉ được gửi khi bố mẹ đang xem, và máy của bé luôn hiện thông báo lúc đó.
+• Xoá tài khoản và toàn bộ dữ liệu bất cứ lúc nào, ngay trong ứng dụng.
+
+LƯU Ý
+Đây là ứng dụng giám sát dành cho bố mẹ. Máy của bé luôn hiện thông báo cho biết máy đang được giám sát. Để tính giờ và khoá màn hình, ứng dụng cần các quyền Truy cập dữ liệu sử dụng, Hiển thị trên ứng dụng khác và Quản trị thiết bị trên máy của bé. Muốn xem màn hình từ xa thì bật thêm Hỗ trợ tiếp cận; ứng dụng chỉ dùng quyền này để chụp màn hình lúc bố mẹ đang xem. Muốn xem vị trí thì cấp thêm quyền Vị trí (chọn &quot;Cho phép mọi lúc&quot;); vị trí chỉ được lấy lúc bố mẹ đang xem. Ứng dụng không dùng các quyền này vào việc gì khác.
+Máy Xiaomi, Oppo, Vivo, Realme cần bật thêm &quot;Tự khởi chạy&quot; để ứng dụng chạy nền ổn định.
+
+Chính sách quyền riêng tư: https://quanlybe.vi-sos.com/chinh-sach-quyen-rieng-tu
+Liên hệ: vinbsgroup@gmail.com</pre></div>
+<p><strong>Đồ hoạ:</strong> tải icon, ảnh bìa và 8 ảnh màn hình ở mục 0 vào phần "Điện thoại". Không bắt buộc ảnh máy tính bảng.</p>
+<p><strong>Danh mục và liên hệ</strong> (Store settings):</p>
+<div class="table"><table><thead><tr>
+<th>Ô</th>
+<th>Điền</th>
+</tr></thead><tbody>
+<tr><td>Danh mục</td><td>Nuôi dạy con (Parenting)</td></tr>
+<tr><td>Thẻ</td><td>Nuôi dạy con, Giáo dục</td></tr>
+<tr><td>Email</td><td>vinbsgroup@gmail.com</td></tr>
+<tr><td>Trang web</td><td><a href="https://quanlybe.vi-sos.com/chinh-sach-quyen-rieng-tu" target="_blank" rel="noopener">https://quanlybe.vi-sos.com/chinh-sach-quyen-rieng-tu</a> (không bắt buộc)</td></tr>
+</tbody></table></div>
+</section>
+<section class="card" id="muc-5">
+<h2><label><input type="checkbox" data-done="muc-5"> <span>4. Nội dung ứng dụng (App content)</span></label></h2>
+<h3 id="muc-5-1"><label><input type="checkbox" data-done="muc-5-1"> <span>Chính sách quyền riêng tư</span></label></h3>
+<div class="paste"><div class="bar"><span class="count">53 ký tự</span><button type="button" class="copy">Chép</button></div><pre>https://quanlybe.vi-sos.com/chinh-sach-quyen-rieng-tu</pre></div>
+<h3 id="muc-5-2"><label><input type="checkbox" data-done="muc-5-2"> <span>Quyền truy cập ứng dụng (App access)</span></label></h3>
+<p>Chọn "Tất cả hoặc một số chức năng bị hạn chế", thêm một bộ hướng dẫn. Tên: <code>Parent account</code>. Email và mật khẩu lấy trong tệp tài khoản thử ở mục 0. Phần hướng dẫn viết tiếng Anh cho người duyệt (khoảng 3.000 ký tự; nếu ô không nhận hết thì bỏ hai phần VIEWING..., vì các khai báo Hỗ trợ tiếp cận và vị trí đã tả lại):</p>
+<div class="paste"><div class="bar"><span class="count">3217 ký tự</span><button type="button" class="copy">Chép</button></div><pre>The app needs a parent account. The account above already has one child profile, &quot;Bé Na&quot;.
+
+PARENT&#x27;S PHONE
+1. Open the app, tap &quot;Đây là máy của bố mẹ&quot; (This is the parent&#x27;s phone).
+2. Tap &quot;Tôi đã có tài khoản&quot; (I already have an account), enter the email and password, tap &quot;Đăng nhập&quot; (Sign in).
+3. The &quot;Các bé&quot; (Children) tab at the bottom shows &quot;Bé Na&quot;. Tap it to see the settings and the child&#x27;s devices.
+4. Under &quot;Thiết bị của bé&quot; (Child&#x27;s devices), tap &quot;Thêm máy&quot; (Add device). The 8-character link code works once, for 15 minutes.
+
+CHILD&#x27;S PHONE (a second device)
+5. Open the app, tap &quot;Đây là máy của bé&quot; (This is the child&#x27;s phone), enter the code, create a 4-digit parent PIN.
+6. Grant the permissions the app lists: usage access, display over other apps, notifications. The others are optional: &quot;Không giới hạn pin&quot; (no battery restriction), &quot;Chống gỡ ứng dụng&quot; (device admin, prevents uninstall), &quot;Chặn web người lớn&quot; (adult web filter), &quot;Cho bố mẹ xem màn hình&quot; (view screen) and &quot;Vị trí&quot; (location).
+7. On the parent&#x27;s phone, turn on &quot;Giám sát giờ chơi&quot; (Supervise play time) for Bé Na.
+8. On the child&#x27;s phone, use any game or video app. After 15 minutes a lock screen appears. Tap &quot;Bắt đầu làm bài&quot; (Start exercises) and answer 3 exercises to unlock another 15 minutes.
+
+VIEWING THE CHILD&#x27;S SCREEN (Android 11+, optional)
+9. On the child&#x27;s phone, open &quot;Dành cho bố mẹ&quot; (For parents) with the PIN &gt; &quot;Quyền của ứng dụng&quot; (App permissions) &gt; &quot;Cho bố mẹ xem màn hình&quot; (Let parents view the screen) &gt; &quot;Bật&quot; (Turn on). Read the disclosure, tap &quot;Đồng ý&quot; (Agree), then turn on &quot;VinBS Kids: cho bố mẹ xem màn hình&quot; in Accessibility settings.
+10. On the parent&#x27;s phone, open Bé Na and, under the child&#x27;s device, tap &quot;Xem màn hình&quot; (View screen). The first screenshot arrives within about 30 seconds, then one every few seconds. The child&#x27;s notification shows &quot;Bố mẹ đang xem màn hình máy này&quot; (A parent is viewing this screen). Leaving the page stops the capture.
+
+VIEWING THE CHILD&#x27;S LOCATION (optional)
+11. On the child&#x27;s phone, open &quot;Dành cho bố mẹ&quot; (For parents) with the PIN &gt; &quot;Quyền của ứng dụng&quot; (App permissions) &gt; &quot;Vị trí&quot; (Location) &gt; &quot;Cho phép&quot; (Allow). Read the disclosure, tap &quot;Đồng ý&quot; (Agree), then choose &quot;Allow all the time&quot; in the Android permission screen.
+12. On the parent&#x27;s phone, open Bé Na and, under the child&#x27;s device, tap &quot;Xem đang ở đâu&quot; (Where is it now). The coordinates appear within about 30 seconds; &quot;Mở trong bản đồ&quot; (Open in maps) opens them in a maps app. The child&#x27;s notification shows &quot;Bố mẹ đang xem vị trí máy này&quot; (A parent is viewing this location). Leaving the page stops location updates.
+
+ACCOUNT DELETION
+The &quot;Cài đặt&quot; (Settings) tab at the bottom of the parent&#x27;s screen has &quot;Xoá tài khoản&quot; (Delete account). It is also available on the web: https://quanlybe.vi-sos.com/xoa-tai-khoan
+
+SIGN IN WITH GOOGLE (optional)
+The sign-in screen also offers &quot;Tiếp tục với Google&quot; (Continue with Google). The test account above uses email and password.
+
+WITHOUT A SECOND DEVICE
+Tap &quot;Làm thử câu hỏi&quot; (Try questions) on the first screen to try the exercises. No account needed.
+
+The parent&#x27;s area on the child&#x27;s phone (&quot;Dành cho bố mẹ&quot;) opens with the 4-digit PIN created in step 5.</pre></div>
+<h3 id="muc-5-3"><label><input type="checkbox" data-done="muc-5-3"> <span>Quảng cáo</span></label></h3>
+<p>Không, ứng dụng không có quảng cáo.</p>
+<h3 id="muc-5-4"><label><input type="checkbox" data-done="muc-5-4"> <span>Xếp hạng nội dung (Content rating)</span></label></h3>
+<ul>
+<li>Email: vinbsgroup@gmail.com. Loại ứng dụng: <strong>Tiện ích, năng suất, giao tiếp hoặc loại khác</strong>.
+</li>
+<li>Trả lời <strong>Không</strong> cho mọi câu về bạo lực, tình dục, ngôn ngữ, chất kích thích, cờ bạc, nội dung kinh dị.
+</li>
+<li>Người dùng tương tác hoặc trao đổi nội dung với nhau: <strong>Không</strong>. Bố mẹ chỉ xem dữ liệu của bé nhà mình.
+</li>
+<li>Chia sẻ vị trí hiện tại của người dùng với người dùng khác: <strong>Có</strong>. Bố mẹ xem được vị trí máy của bé, chỉ lúc bố mẹ đang mở trang Vị trí. Trả lời Không ở đây là khai sai, vì người duyệt sẽ thấy quyền vị trí.
+</li>
+<li>Mua hàng số: <strong>Không</strong>. Truy cập internet không giới hạn: <strong>Không</strong>.
+</li>
+<li>Kết quả dự kiến: mọi lứa tuổi (3+), có thể kèm dòng "Chia sẻ vị trí".
+</li></ul>
+<h3 id="muc-5-5"><label><input type="checkbox" data-done="muc-5-5"> <span>Đối tượng mục tiêu (Target audience)</span></label></h3>
+<ul>
+<li>Nhóm tuổi: <strong>5 tuổi trở xuống, 6–8, 9–12, 18 trở lên</strong>. Bé từ Mầm non đến Lớp 3 dùng máy để làm bài, bố mẹ dùng máy của mình để quản lý.
+</li>
+<li>Chọn nhóm tuổi trẻ em thì ứng dụng phải theo Chính sách Gia đình của Google. Ứng dụng đã đáp ứng: không quảng cáo, không SDK bên thứ ba thu thập dữ liệu, không gửi mã nhận dạng máy (AAID, IMEI, số sê-ri, MAC, SSID), có chính sách quyền riêng tư, bố mẹ tạo và quản lý tài khoản của bé.
+</li>
+<li><strong>Phải giữ nhóm 18 trở lên.</strong> Chính sách Gia đình cấm xin quyền vị trí ở ứng dụng <em>chỉ</em> dành cho trẻ em. VinBS Kids dành cho cả bố mẹ và bé nên không thuộc trường hợp đó, và vị trí chỉ gửi cho bố mẹ, lúc bố mẹ đang xem. Nếu chỉ chọn các nhóm tuổi trẻ em thì ứng dụng sẽ bị từ chối vì quyền vị trí.
+</li>
+<li>Nếu Google vẫn từ chối vì quyền vị trí, Hỗ trợ tiếp cận hoặc nhóm tuổi, chép nguyên văn thư từ chối để sửa theo đúng lý do, đừng tự đổi nhóm tuổi.
+</li>
+<li>Không đăng ký chương trình "Được giáo viên chấp thuận" (Teacher Approved).
+</li></ul>
+<h3 id="muc-5-6"><label><input type="checkbox" data-done="muc-5-6"> <span>Ứng dụng tin tức, chính phủ, tài chính, sức khoẻ</span></label></h3>
+<p>Đều chọn <strong>Không</strong>.</p>
+<h3 id="muc-5-7"><label><input type="checkbox" data-done="muc-5-7"> <span>Mã nhận dạng quảng cáo (Advertising ID)</span></label></h3>
+<p><strong>Không</strong> dùng.</p>
+<h3 id="muc-5-8"><label><input type="checkbox" data-done="muc-5-8"> <span>An toàn dữ liệu (Data safety)</span></label></h3>
+<p>Câu hỏi chung:</p>
+<div class="table"><table><thead><tr>
+<th>Câu hỏi</th>
+<th>Trả lời</th>
+</tr></thead><tbody>
+<tr><td>Có thu thập hoặc chia sẻ dữ liệu người dùng không?</td><td>Có</td></tr>
+<tr><td>Mọi dữ liệu đều mã hoá khi truyền đi?</td><td>Có (HTTPS)</td></tr>
+<tr><td>Người dùng yêu cầu xoá dữ liệu được không?</td><td>Có. Đường dẫn: <a href="https://quanlybe.vi-sos.com/xoa-tai-khoan" target="_blank" rel="noopener">https://quanlybe.vi-sos.com/xoa-tai-khoan</a></td></tr>
+<tr><td>Ứng dụng có cho tạo tài khoản không?</td><td>Có. Cách tạo: <strong>Tên người dùng và mật khẩu</strong>, và <strong>OAuth</strong> (Đăng nhập bằng Google)</td></tr>
+<tr><td>Đường liên kết để yêu cầu xoá tài khoản</td><td><a href="https://quanlybe.vi-sos.com/xoa-tai-khoan" target="_blank" rel="noopener">https://quanlybe.vi-sos.com/xoa-tai-khoan</a></td></tr>
+<tr><td>Xoá một phần dữ liệu mà không xoá tài khoản?</td><td>Có: bố mẹ xoá từng bé hoặc gỡ từng máy ngay trong ứng dụng</td></tr>
+</tbody></table></div>
+<p>Loại dữ liệu cần tích. Mọi loại đều: <strong>thu thập, không chia sẻ, không xử lý tạm thời, bắt buộc</strong>.</p>
+<div class="table"><table><thead><tr>
+<th>Nhóm</th>
+<th>Loại</th>
+<th>Mục đích</th>
+</tr></thead><tbody>
+<tr><td>Thông tin cá nhân</td><td>Địa chỉ email</td><td>Quản lý tài khoản; Chức năng ứng dụng</td></tr>
+<tr><td>Thông tin cá nhân</td><td>Tên (tên của bé do bố mẹ nhập)</td><td>Chức năng ứng dụng</td></tr>
+<tr><td>Thông tin cá nhân</td><td>Mã nhận dạng người dùng (mã tài khoản)</td><td>Quản lý tài khoản</td></tr>
+<tr><td>Hoạt động trong ứng dụng</td><td>Ứng dụng đã cài (tên và số phút của ứng dụng bị tính giờ)</td><td>Chức năng ứng dụng</td></tr>
+<tr><td>Hoạt động trong ứng dụng</td><td>Tương tác với ứng dụng (số câu đúng, sai, số lần hết giờ, giờ chơi)</td><td>Chức năng ứng dụng</td></tr>
+<tr><td>Hoạt động trong ứng dụng</td><td>Nội dung khác do người dùng tạo (câu trả lời của bé)</td><td>Chức năng ứng dụng</td></tr>
+<tr><td>Ảnh và video</td><td>Ảnh (ảnh chụp màn hình máy của bé, chỉ khi bố mẹ đang xem)</td><td>Chức năng ứng dụng</td></tr>
+<tr><td>Vị trí</td><td>Vị trí chính xác (của máy của bé, chỉ khi bố mẹ đang xem)</td><td>Chức năng ứng dụng</td></tr>
+</tbody></table></div>
+<p>Hai loại <strong>Ảnh</strong> và <strong>Vị trí</strong> chọn <strong>không bắt buộc</strong> (người dùng chọn có dùng hay không), vì bố mẹ phải tự bật quyền xem màn hình và quyền vị trí trên máy của bé. Ảnh lưu trên máy chủ tới khi bố mẹ đóng trang, tối đa 5 phút; vị trí chỉ giữ điểm mới nhất, không lưu lịch sử. Không tích "xử lý tạm thời".</p>
+<p>Không tích: vị trí gần đúng, tài chính, sức khoẻ, tin nhắn, video, tệp, lịch, danh bạ, lịch sử duyệt web, mã nhận dạng thiết bị, thông tin hiệu suất, <strong>âm thanh</strong>. Bộ lọc web là DNS riêng tư do bố mẹ đặt trong Cài đặt của máy: máy hỏi thẳng CleanBrowsing, ứng dụng không nhận các trang bé mở, chỉ biết bộ lọc có đang bật không. Ứng dụng không ghi âm và không gửi âm thanh lên máy chủ của mình; giọng nói do bộ nhận giọng nói của hệ thống xử lý, đã nói rõ trong chính sách quyền riêng tư.</p>
+<p>Đăng nhập bằng Google không thêm loại dữ liệu mới: ứng dụng chỉ nhận email và mã tài khoản Google, đã khai ở "Địa chỉ email" và "Mã nhận dạng người dùng".</p>
+<p>Nhà cung cấp hosting (lưu trữ) và Resend (chuyển thư quên mật khẩu tới email của bố mẹ) chỉ xử lý hộ nên không tính là "chia sẻ" theo định nghĩa của Google.</p>
+<h3 id="muc-5-9"><label><input type="checkbox" data-done="muc-5-9"> <span>Quyền dịch vụ chạy trên nền trước (Foreground service)</span></label></h3>
+<p>Chọn <strong>Special use</strong> (sử dụng đặc biệt). Phần mô tả:</p>
+<div class="paste"><div class="bar"><span class="count">898 ký tự</span><button type="button" class="copy">Chép</button></div><pre>VinBS Kids is a parental control app (declared with isMonitoringTool = child_monitoring). On the child&#x27;s device, a foreground service with a persistent notification starts once the parent links the device to their account. While supervision is on, it must run continuously to:
+1. measure how long time-limited apps (games and video) stay in the foreground, using UsageStatsManager;
+2. show a full-screen lock immediately when the time limit set by the parent is reached;
+3. receive settings changes from the parent&#x27;s account about every 30 seconds.
+While supervision is off, it only waits for the parent&#x27;s command. It stops when the device is unlinked.
+
+Impact if deferred or interrupted: the child keeps playing past the parent&#x27;s limit and the lock does not appear. WorkManager and JobScheduler cannot measure foreground time continuously or show the lock at the exact moment the limit is reached.</pre></div>
+<p>Dịch vụ còn khai thêm loại <strong>Location</strong> (<code>FOREGROUND_SERVICE_TYPE_LOCATION</code>), chỉ dùng khi bố mẹ đang mở trang Vị trí, để lấy vị trí máy của bé lúc màn hình tắt. Nếu Play Console hỏi riêng loại Location, mô tả:</p>
+<div class="paste"><div class="bar"><span class="count">327 ký tự</span><button type="button" class="copy">Chép</button></div><pre>The location foreground-service type is used only while the parent has the &quot;Location&quot; page open, to get the child device&#x27;s location (via the system LocationManager) and send it to the parent, even when the child&#x27;s screen is off. It is not used at any other time. The child&#x27;s device shows a persistent notice while this happens.</pre></div>
+<p>Video: quay theo kịch bản ở mục 7, tải lên YouTube ở chế độ <strong>Không công khai</strong>, dán đường dẫn vào ô video.</p>
+<h3 id="muc-5-10"><label><input type="checkbox" data-done="muc-5-10"> <span>Quyền vị trí, kể cả khi chạy nền (Location + background location)</span></label></h3>
+<p>Play Console &gt; Nội dung ứng dụng &gt; Quyền vị trí. Ứng dụng xin <code>ACCESS_FINE_LOCATION</code>, <code>ACCESS_COARSE_LOCATION</code> và <code>ACCESS_BACKGROUND_LOCATION</code>. Trang này có ba ô, mỗi ô chữ tối đa 500 ký tự. Điền tiếng Anh cho người duyệt.</p>
+<p><strong>Chức năng của ứng dụng</strong> (436/500):</p>
+<div class="paste"><div class="bar"><span class="count">436/500 ký tự</span><button type="button" class="copy">Chép</button></div><pre>VinBS Kids is a parental control app (isMonitoringTool = child_monitoring). Parents install it on their own phone and on their child&#x27;s phone. When the child has played games or watched videos for the time the parent set, the screen locks and the child answers short reading or math exercises to unlock. From their own phone, parents see play time and answers, change settings, view the child&#x27;s screen and see where the child&#x27;s phone is.</pre></div>
+<p><strong>Quyền truy cập thông tin vị trí</strong> (464/500):</p>
+<div class="paste"><div class="bar"><span class="count">464/500 ký tự</span><button type="button" class="copy">Chép</button></div><pre>Feature &quot;Xem đang ở đâu&quot; (Where is it now): the parent opens this page on their own phone to see where the child&#x27;s phone is. While it is open, the child&#x27;s phone sends its location every few seconds and shows the notice &quot;Bố mẹ đang xem vị trí máy này&quot;. Background location is needed because the child&#x27;s phone is usually in a pocket or bag with the screen off and the app closed. Location is collected only while the parent is viewing; only the latest point is kept.</pre></div>
+<p><strong>Video hướng dẫn:</strong> đã quay sẵn trên máy ảo, bản 1.3.1 (5): <code>4-Video/video-vi-tri-nen.mp4</code> (27,9 giây, chú thích tiếng Anh cho người duyệt). Tải lên YouTube, phần Chế độ hiển thị chọn <strong>Không công khai</strong>, dán đường dẫn vào ô.</p>
+<h3 id="muc-5-11"><label><input type="checkbox" data-done="muc-5-11"> <span>Quyền Hỗ trợ tiếp cận (Accessibility API)</span></label></h3>
+<p>Play Console &gt; Nội dung ứng dụng &gt; Hỗ trợ tiếp cận. Ứng dụng <strong>không phải</strong> công cụ hỗ trợ tiếp cận (<code>isAccessibilityTool</code> không bật). Phần mô tả:</p>
+<div class="paste"><div class="bar"><span class="count">1061 ký tự</span><button type="button" class="copy">Chép</button></div><pre>VinBS Kids is a parental control app (declared with isMonitoringTool = child_monitoring). Its accessibility service, &quot;VinBS Kids: cho bố mẹ xem màn hình&quot;, is optional. The parent enables it on the child&#x27;s device only after an in-app disclosure that explains what is captured, where it goes and how long it is kept, and that the parent must accept by tapping &quot;Đồng ý&quot; (Agree).
+
+The service only calls AccessibilityService.takeScreenshot() (canTakeScreenshot = true). It receives no accessibility events, does not retrieve window content (canRetrieveWindowContent = false) and performs no actions on the device.
+
+A screenshot is taken only while the parent has the &quot;View screen&quot; page open on their own phone, about every 4 seconds. It is sent over HTTPS to our server for the parent to see. The server keeps only the latest screenshot and deletes it when the parent closes the page, or after at most 5 minutes. While the parent is viewing, the persistent notification on the child&#x27;s device says &quot;Bố mẹ đang xem màn hình máy này&quot; (A parent is viewing this screen).</pre></div>
+<p>Video: quay theo kịch bản thứ hai ở mục 7.</p>
+<h3 id="muc-5-12"><label><input type="checkbox" data-done="muc-5-12"> <span>Các khai báo khác có thể hiện ra</span></label></h3>
+<ul>
+<li><strong>Ứng dụng giám sát (stalkerware):</strong> ứng dụng đã khai báo <code>isMonitoringTool</code>. Đáp ứng yêu cầu: không ẩn icon, luôn có thông báo khi giám sát, mô tả nói rõ là ứng dụng để bố mẹ giám sát con.
+</li>
+<li><strong>Xoá tài khoản:</strong> đường dẫn <a href="https://quanlybe.vi-sos.com/xoa-tai-khoan" target="_blank" rel="noopener">https://quanlybe.vi-sos.com/xoa-tai-khoan</a>, và trong ứng dụng: mục "Cài đặt" ở thanh dưới màn chính của bố mẹ &gt; Xoá tài khoản.
+</li></ul>
+</section>
+<section class="card" id="muc-6">
+<h2><label><input type="checkbox" data-done="muc-6"> <span>5. Thử nghiệm kín (Closed testing)</span></label></h2>
+<ol>
+<li>Thử nghiệm &gt; Thử nghiệm kín &gt; Tạo bản phát hành. Lần đầu, chọn để Google quản lý và bảo vệ khoá ký ứng dụng (mặc định).
+</li>
+<li>Tải AAB lên. Tên bản phát hành: <code>1.3.1 (5)</code>. Ghi chú phát hành:
+</li></ol>
+<div class="paste"><div class="bar"><span class="count">451/500 ký tự</span><button type="button" class="copy">Chép</button></div><pre>&lt;vi-VN&gt;
+Bản đầu tiên trên Google Play:
+• Hết giờ chơi game, xem video thì màn hình khoá, bé làm bài để chơi tiếp.
+• Ba dạng bài đọc số, đọc chữ, phép tính, từ Mầm non đến Lớp 3.
+• Bố mẹ xem giờ chơi và từng câu bé trả lời từ máy của mình.
+• Xem màn hình và vị trí máy Android của bé. Mỗi bé dùng được nhiều máy.
+• Chặn web người lớn bằng bộ lọc miễn phí CleanBrowsing.
+• Đăng nhập nhanh bằng tài khoản Google.
+• Quên mật khẩu thì nhận thư để đặt mật khẩu mới.
+&lt;/vi-VN&gt;</pre></div>
+<ol start="3">
+<li>Người thử: tạo danh sách email (ít nhất 12 tài khoản Gmail), quốc gia Việt Nam, gửi đi duyệt.
+</li>
+<li>Duyệt xong, gửi người thử đường dẫn tham gia kèm lời nhắn:
+</li></ol>
+<div class="paste"><div class="bar"><span class="count">416 ký tự</span><button type="button" class="copy">Chép</button></div><pre>Chào anh/chị, nhờ anh/chị thử giúp ứng dụng VinBS Kids trong 14 ngày:
+1. Mở đường dẫn này bằng tài khoản Gmail đã gửi cho em, bấm &quot;Trở thành người thử nghiệm&quot;: &lt;đường dẫn&gt;
+2. Cài VinBS Kids từ Google Play theo đường dẫn ở trang đó.
+3. Giữ ứng dụng trên máy đủ 14 ngày và mở vài lần. Có máy của con thì cài thêm và làm theo hướng dẫn trong ứng dụng.
+Thấy lỗi hay khó hiểu chỗ nào, anh/chị nhắn em nhé. Cảm ơn anh/chị!</pre></div>
+<ol start="5">
+<li>Đếm đủ 14 ngày kể từ khi có 12 người đã tham gia. Ghi lại lỗi và góp ý để trả lời ở mục 6.
+</li></ol>
+</section>
+<section class="card" id="muc-7">
+<h2><label><input type="checkbox" data-done="muc-7"> <span>6. Xin phát hành chính thức (Production)</span></label></h2>
+<p>Bảng điều khiển &gt; Xin quyền truy cập bản phát hành chính thức. Trả lời trung thực về cách đã thử: số người, họ dùng thế nào, góp ý nhận được, đã sửa gì. Sau khi được duyệt:</p>
+<ol>
+<li>Bản phát hành chính thức &gt; Tạo bản phát hành, chọn lại AAB đã thử (hoặc AAB mới có số bản lớn hơn).
+</li>
+<li>Quốc gia: Việt Nam. Gửi duyệt. Ứng dụng có quyền nhạy cảm có thể phải chờ hơn một tuần.
+</li></ol>
+</section>
+<section class="card" id="muc-8">
+<h2><label><input type="checkbox" data-done="muc-8"> <span>7. Kịch bản video cho khai báo dịch vụ chạy nền</span></label></h2>
+<p>Quay màn hình máy của bé bằng chức năng quay màn hình sẵn có, khoảng 60 giây, không cần lời:</p>
+<ol>
+<li>Kéo thanh thông báo xuống: thấy thông báo thường trực "Còn … phút chơi" của VinBS Kids.
+</li>
+<li>Mở một game hoặc ứng dụng video, chơi vài giây.
+</li>
+<li>Hết giờ: màn che hiện lên trên game, thông báo đổi thành "Hết giờ chơi. Làm bài để chơi tiếp". Lượt chơi ngắn nhất là 15 phút, nên bắt đầu quay khi thông báo báo còn 1 phút.
+</li>
+<li>Bấm "Bắt đầu làm bài", làm đúng 3 bài, bấm "Chơi tiếp", game mở lại.
+</li></ol>
+<h3 id="muc-8-1"><label><input type="checkbox" data-done="muc-8-1"> <span>Video cho khai báo vị trí nền</span></label></h3>
+<p>Đã có: <code>4-Video/video-vi-tri-nen.mp4</code>, quay trên hai máy ảo Android 14 với máy chủ thử, tài khoản thử và vị trí giả (Hồ Hoàn Kiếm). Kịch bản dưới đây để quay lại khi giao diện đổi.</p>
+<p>Google muốn <strong>dưới 30 giây</strong>, phải thấy rõ hộp thoại công bố trước khi Android hỏi quyền. Cần hai máy; bắt đầu quay khi máy của bé đã ở trang "Quyền của ứng dụng" (nhập PIN trước khi quay), rồi ghép hai đoạn:</p>
+<ol>
+<li>(0–10 giây) Máy của bé: bấm "Vị trí" &gt; "Cho phép". Hộp thoại "Vị trí" hiện ra: dừng 4–5 giây cho đọc được, bấm "Đồng ý".
+</li>
+<li>(10–15 giây) Ở màn hình quyền của Android, chọn "Cho phép mọi lúc".
+</li>
+<li>(15–25 giây) Máy của bố mẹ: mở bé, bấm "Xem đang ở đâu", chờ toạ độ hiện ra.
+</li>
+<li>(25–30 giây) Máy của bé: kéo thanh thông báo xuống, thấy "Bố mẹ đang xem vị trí máy này".
+</li></ol>
+<h3 id="muc-8-2"><label><input type="checkbox" data-done="muc-8-2"> <span>Video cho khai báo Hỗ trợ tiếp cận</span></label></h3>
+<p>Cần hai máy, khoảng 60–90 giây. Quay màn hình máy của bé, rồi quay màn hình máy của bố mẹ, ghép lại:</p>
+<ol>
+<li>Máy của bé: "Dành cho bố mẹ" &gt; nhập PIN &gt; "Quyền của ứng dụng" &gt; "Cho bố mẹ xem màn hình" &gt; "Bật".
+</li>
+<li>Dừng lại vài giây ở hộp thoại giải thích để đọc được, bấm "Đồng ý".
+</li>
+<li>Trong Hỗ trợ tiếp cận, bật "VinBS Kids: cho bố mẹ xem màn hình", xác nhận.
+</li>
+<li>Máy của bố mẹ: mở bé, bấm "Xem màn hình" dưới tên máy, chờ ảnh hiện lên.
+</li>
+<li>Máy của bé: kéo thanh thông báo xuống, thấy "Bố mẹ đang xem màn hình máy này".
+</li>
+<li>Máy của bố mẹ: quay lại. Máy của bé: thông báo trở lại như cũ.
+</li></ol>
+</section>
+<section class="card" id="muc-9">
+<h2><label><input type="checkbox" data-done="muc-9"> <span>8. Mỗi lần cập nhật</span></label></h2>
+<ol>
+<li>Tăng <code>version</code> trong <code>pubspec.yaml</code>, ví dụ từ <code>1.3.1+5</code> lên <code>1.3.2+6</code>.
+</li>
+<li>Build AAB theo lệnh ở mục 0, chép vào <code>1-Tai-len-CH-Play</code> với tên mới, tải lên Thử nghiệm hoặc Bản phát hành chính thức, viết ghi chú phát hành.
+</li>
+<li>Đổi giao diện thì vẽ lại ảnh và cập nhật trang thông tin.
+</li></ol>
+</section>
+</main>
+</div>
+<script>
+  const key = 'vinbskids-play-guide:';
+  const boxes = [...document.querySelectorAll('input[data-done]')];
+  function refresh() {
+    const sections = [...document.querySelectorAll('section.card')];
+    let done = 0;
+    sections.forEach(s => {
+      const box = s.querySelector('h2 input');
+      s.classList.toggle('done', box.checked);
+      if (box.checked) done++;
+    });
+    boxes.forEach(b => {
+      const link = document.querySelector(`nav a[href="#${b.dataset.done}"]`);
+      if (link) { link.classList.toggle('done', b.checked); link.querySelector('.tick').textContent = b.checked ? '✓' : ''; }
+    });
+    document.getElementById('progress').textContent = `Đã xong ${done}/${sections.length} mục`;
+  }
+  boxes.forEach(b => {
+    b.checked = localStorage.getItem(key + b.dataset.done) === '1';
+    b.addEventListener('change', () => { localStorage.setItem(key + b.dataset.done, b.checked ? '1' : '0'); refresh(); });
+  });
+  document.querySelectorAll('button.copy').forEach(button => button.addEventListener('click', async () => {
+    const text = button.closest('.paste').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) {
+      const area = Object.assign(document.createElement('textarea'), { value: text });
+      document.body.append(area); area.select(); document.execCommand('copy'); area.remove();
+    }
+    button.textContent = 'Đã chép'; button.classList.add('ok');
+    setTimeout(() => { button.textContent = 'Chép'; button.classList.remove('ok'); }, 1500);
+  }));
+  refresh();
+</script>
+</body>
+</html>

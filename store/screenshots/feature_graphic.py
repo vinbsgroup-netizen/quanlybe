@@ -7,9 +7,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
-ICON = ROOT / "store/play-icon-512.png"
+ICON = ROOT / "store/play/2-Do-hoa/icon-512x512.png"
 BOLD = ROOT / "assets/fonts/BeVietnamPro-Bold.ttf"
-OUT = ROOT / "store/play/feature-graphic-1024x500.png"
+OUT = ROOT / "store/play/2-Do-hoa/anh-bia-1024x500.png"
 
 W, H = 1024, 500
 # Cùng bảng màu với lib/theme.dart.

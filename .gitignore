@@ -47,5 +47,9 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Ảnh màn hình thô; ảnh để đăng Play nằm ở store/play/screenshots.
+# Ảnh màn hình thô; ảnh để đăng Play nằm ở store/play/2-Do-hoa/anh-man-hinh.
 /store/screenshots/raw/
+# Bản AAB, APK chép vào gói đăng Play: tệp lớn, build lại được.
+/store/play/**/*.aab
+/store/play/**/*.apk
+/store/play/**/*.mp4
